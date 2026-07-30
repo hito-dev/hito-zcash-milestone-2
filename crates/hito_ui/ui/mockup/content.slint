@@ -1,0 +1,49 @@
+import { ContentState, ContentKind } from "model.slint";
+import { Theme } from "theme.slint";
+import { ListView } from "list_view.slint";
+import { Network } from "network.slint";
+import { Specs } from "specs.slint";
+
+//export component Content inherits Rectangle {
+export component Content inherits Rectangle {
+    border-width: Theme.debug-border;
+    border-color: Theme.debug-color-teal;
+
+    callback clicked(id: string);
+
+    if ContentState.kind == ContentKind.listview : ListView {
+        title: ContentState.list-title;
+        items: ContentState.list-items;
+        selected-index: ContentState.list-selected;
+    }
+
+    if ContentState.kind == ContentKind.network : Network {
+    }
+
+    if ContentState.kind == ContentKind.specs : Specs {
+        summary: ContentState.specs-summary;
+        details: ContentState.specs-details;
+
+        clicked(id) => { root.clicked(id); }
+    }
+
+    //} else if ContentState.kind == ContentKind.text {
+    //    Text {
+    //        text: ContentState.body-text;
+    //    }
+    //} else if ContentState.kind == ContentKind.confirm {
+    //    VerticalLayout {
+    //        Text {
+    //            text: ContentState.body-text;
+    //        }
+    //        HorizontalLayout {
+    //            Button {
+    //                text: "Cancel";
+    //                callback clicked() => root.clicked("cancel");
+    //            }
+    //            Button {
+    //                text: "OK";
+    //                callback clicked() => root.clicked("ok");
+    //            }
+    //        }
+}

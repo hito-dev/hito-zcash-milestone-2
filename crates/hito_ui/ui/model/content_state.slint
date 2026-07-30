@@ -1,0 +1,30 @@
+export enum ContentKind { 
+    none, listview, text, confirm, network, specs, menu
+}
+
+import { Spec } from "spec.slint";
+
+export global ContentState {
+    in-out property <ContentKind> kind: ContentKind.none;
+
+    // listview
+    in-out property <string> list-title;
+    in-out property <[string]> list-items: [];
+    in-out property <int> list-selected: -1;
+    out property <bool> is-listview: kind == ContentKind.listview;
+
+    // text / confirm
+    in-out property <string> body-text;
+
+    // specs
+    in-out property <string> specs-title-summary;
+    in-out property <string> specs-badge-summary;
+    in-out property <string> specs-title-details;
+    in-out property <[Spec]> specs-summary;
+    in-out property <[Spec]> specs-details;
+    in-out property <length> specs-details-scroll-y: 0;
+    in-out property <bool> specs-details-visible: false;
+    out property <bool> specs-has-details: specs-details.length > 0;
+
+    out property <bool> specs-summary-visible: kind == ContentKind.specs && !specs-details-visible;
+}

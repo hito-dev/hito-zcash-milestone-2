@@ -1,0 +1,50 @@
+[package]
+name = "hito_ui"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "hito_ui"
+required-features = ["simulator"]
+#path = "src/main.rs"
+
+[dependencies]
+hito_core  = { workspace = true }
+hito_slint = { workspace = true, features = ["log-debug"] }
+slint      = { workspace = true }
+libcrypt0-sys = { workspace = true }
+paste = "1"
+
+[build-dependencies]
+hito_slint  = { workspace = true, default-features = false, features = ["build"] }
+#slint-build = { workspace = true }
+
+[features]
+default = ["simulator", "log-trace"]
+
+simulator = [
+    "hito_core/simulator",
+    "hito_slint/simulator",
+    "libcrypt0-sys/simulator",
+    #"slint/unsafe-single-threaded",
+    #"slint/std", 
+]
+
+zephyr = [
+    "hito_core/zephyr",
+    "hito_slint/zephyr",
+    "libcrypt0-sys/zephyr",
+    #"slint/unsafe-single-threaded",
+    #"slint/libm", 
+]
+
+#build = [ 
+#  "slint-build/sdf-fonts",
+#  "slint-build",
+#]
+
+log-error = ["hito_core/log-error"]
+log-warn  = ["hito_core/log-warn"]
+log-info  = ["hito_core/log-info"]
+log-debug = ["hito_core/log-debug"]
+log-trace = ["hito_core/log-trace"]

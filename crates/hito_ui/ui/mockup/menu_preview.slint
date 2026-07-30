@@ -1,0 +1,18 @@
+import { MainWindow, AppState } from "../../../crates/hito_ui/ui/main_new.slint";
+
+export component MenuPreview inherits MainWindow {
+    init => {
+        AppState.show-menu( [ 
+            "Seed phrase",
+            "Device info",
+            "Change passcode",
+            "Factory reset",
+        ], [
+            "seed",
+            "info",
+            "passcode",
+            "reset",
+        ]);
+    }
+}
+

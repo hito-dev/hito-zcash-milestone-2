@@ -1,0 +1,48 @@
+import { Button, VerticalBox, HorizontalBox } from "std-widgets.slint";
+
+export component MainWindow inherits Window {
+    width: 320px;
+    height: 240px;
+    background: white;
+
+    callback button-clicked(text: string);
+    
+    VerticalBox {
+        // padding: 20px;
+        // spacing: 20px;
+        alignment: center;
+        
+        Text {
+            text: "QR Code Spike";
+            font-size: 32px;
+            font-weight: 700;
+            color: #2c3e50;
+            horizontal-alignment: center;
+        }
+        
+        Rectangle {
+            visible: false;
+            height: 130px;
+        }
+        HorizontalBox {
+            Button {
+                text: "STATIC";
+                clicked => {
+                    button-clicked("STATIC");
+                }
+            }
+            Button {
+                text: "ANIMATED";
+                clicked => {
+                    button-clicked("ANIMATED");
+                }
+            }
+            Button {
+                text: "CLEAR";
+                clicked => {
+                    button-clicked("CLEAR");
+                }
+            }
+        }
+    }
+}

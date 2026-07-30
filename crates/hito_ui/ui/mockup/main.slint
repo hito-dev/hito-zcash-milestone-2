@@ -1,0 +1,104 @@
+//import { VerticalBox, HorizontalBox, Button, GroupBox } from "std-widgets.slint";
+
+import { Palette, Theme } from "theme.slint";
+import { BatteryController,  BatteryLevel } from "battery.slint";
+import { ScreenBorders } from "screen-borders.slint";
+
+import { NavButton, NavButtonKind, HamburgerIcon } from "nav-button.slint";
+
+import { BrightnessController } from "brightness.slint";
+import { Header } from "header.slint";
+import { Buttons } from "button.slint";
+import { ButtonState } from "../model/button_state.slint";
+
+//import { AppState, WindowKind } from "app_state.slint";
+
+import { Network } from "network.slint";
+import { NetworkState } from "../model/network_state.slint";
+import { HeaderState } from "../model/header_state.slint";
+import { ListView } from "list_view.slint";
+import { Content } from "content.slint";
+import { ContentState, ContentKind } from "../model/content_state.slint";
+
+import { AppState, WindowKind } from "../model/app_state.slint";
+
+//export { BrightnessController, BatteryController, NetworkState, ContentState, ContentKind, WindowKind }
+
+export { AppState, WindowKind, ContentState, ContentKind }
+
+// fonts, monospaced font has only numbers and letters subset
+import "../../res/fonts/subset/Roboto-UI.ttf";
+import "../../res/fonts/subset/RobotoMono-Addresses.ttf";
+
+// MainWindow is the main component of the app, it contains the common UI elements like header, content and buttons
+export component MainWindow inherits Window {
+ 
+    // Window Kind - the type of the window, e.g. lockscreen, homescreen, modal, etc.
+    in property <WindowKind> kind: AppState.kind;
+
+    // process ui events in your app here
+    callback clicked(id: string) -> bool;
+    
+    width: 320px;
+    height: 240px;
+    background: white;
+    default-font-family: "HitoUI Medium";
+    default-font-size: Theme.body.size;
+
+    Text { text: " "; font-size: Theme.body.size; }
+    Text { text: " "; font-size: Theme.headline.size; }
+    Text { text: " "; font-size: Theme.label.size; }
+
+    // Do not override - used for internal communication between slint and app
+    callback clicked_slint(id: string);
+    clicked_slint(id) => {
+        // process buntton clicked by slint
+        if clicked(id) {
+            // if callback returns true, it means it was handled
+            return;
+        }
+        AppState.button-clicked(id);
+    }
+
+    // Screen borders, e.g. for rounded corners or shadows
+    ScreenBorders { }
+
+    // Main layout
+    VerticalLayout {
+        padding-top: 7px;
+        // Header
+        Rectangle {
+            height: 24px;
+            clip: true;
+            Header { 
+                nav-kind : kind == WindowKind.lockscreen ? NavButtonKind.none
+                         : kind == WindowKind.homescreen ? NavButtonKind.menu
+                         : kind == WindowKind.modal      ? NavButtonKind.close
+                         : NavButtonKind.back;
+                title-text:   HeaderState.title-text; 
+                message-text: HeaderState.message-text; 
+                clicked(id) => { clicked_slint(id); }
+            }
+        }
+
+        // Headline
+        if AppState.headline-visible : Text {
+          text: AppState.headline-text;
+          font-size: Theme.headline.size;
+          color: black;
+          horizontal-alignment: center;
+          opacity: 1;
+        }
+
+        // Content
+        Content { 
+            clicked(id) => { clicked_slint(id); }
+        }
+
+        // Bottom buttons
+        if ButtonState.visible || NetworkState.visible : Buttons { 
+            clicked(id) => { clicked_slint(id); }
+        }
+    }
+    
+}

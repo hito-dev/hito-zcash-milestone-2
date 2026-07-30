@@ -1,0 +1,166 @@
+import { ContentState, ContentKind } from "model/content_state.slint";
+import { HeaderState } from "model/header_state.slint";
+import { ButtonState } from "model/button_state.slint";
+import { NetworkState } from "model/network_state.slint";
+import { Spec } from "model/spec.slint";
+
+export enum WindowKind {
+    normal,
+    lockscreen,
+    homescreen,
+    modal,
+    menu,
+}
+
+export global AppState {
+
+    in-out property <WindowKind> kind: WindowKind.homescreen;
+    in-out property <string> headline-text: "";
+    in-out property <bool> headline-visible: false;
+
+    public function show-menu(buttons: [string], ids: [string]) {
+        root.kind = WindowKind.menu;
+        set-header("Settings", "");
+
+        ContentState.kind = ContentKind.menu;
+
+        ButtonState.visible = false;
+        ButtonState.names = buttons;
+        ButtonState.ids   = ids;
+    }
+
+    public function set-homescreen() {
+        root.kind = WindowKind.homescreen;
+        root.headline-text = "Tap phone or\n use on computer";
+        root.headline-visible = true;
+
+        HeaderState.title-text   = "";
+        HeaderState.message-text = "";
+
+        NetworkState.initialize();
+
+        ButtonState.visible = true;
+        ButtonState.names = [ NetworkState.button-text ];
+        ButtonState.ids   = [ NetworkState.button-id ];
+
+        ContentState.kind = ContentKind.network;
+    }
+
+    public function show-request-listview(
+        title: string, headline: string, placeholder: string, items: [string]) 
+    {
+        root.kind = WindowKind.modal;
+
+        set-header(title, headline);
+        set-buttons("✓ Approve  ", "approve", "× Cancel  ", "cancel");
+
+        ContentState.kind = ContentKind.listview;
+        ContentState.list-title = placeholder;
+        ContentState.list-items = items;
+        ContentState.list-selected = 0;
+
+        ButtonState.processing = false;
+    }
+
+    public function show-request-specs(
+        title: string, headline: string, summary: [Spec], details: [Spec]) 
+    {
+        root.kind = WindowKind.modal;
+
+        headline-text = headline;
+
+        set-buttons("✓ Approve  ", "approve", "× Cancel  ", "cancel");
+        //set-buttons("⠋ Processing  ", "approve", "× Cancel  ", "cancel");
+
+        ContentState.kind = ContentKind.specs;
+        ContentState.specs-title-summary = title;
+        ContentState.specs-summary = summary;
+        ContentState.specs-details = details;
+
+        show-specs-summary();
+    }
+
+    public function set-title(title: string) {
+        HeaderState.title-text = title;
+    }
+
+    public function set-message(message: string) {
+        HeaderState.message-text = message;
+    }
+
+    public function set-headline(headline: string) {
+        root.headline-text = headline;
+        AppState.headline-visible = headline != "";
+    }
+
+    public function set-header(title: string, headline: string) {
+        HeaderState.title-text = title;
+        HeaderState.message-text = "";
+        root.headline-text = headline;
+        AppState.headline-visible = headline != "";
+    }
+
+    public function set-buttons(primary-text: string, primary-id: string, 
+                                secondary-text: string, secondary-id: string) 
+    {
+        //ButtonState.primary-text = primary-text;
+        //ButtonState.primary-id   = primary-id;
+        //ButtonState.secondary-text = secondary-text;
+        //ButtonState.secondary-id   = secondary-id;
+        //ButtonState.names = [ "[ " + secondary-text + " ]", "[ " + primary-text + " ]" ];
+        ButtonState.names = [ secondary-text, primary-text ];
+        ButtonState.ids   = [ secondary-id, primary-id ];
+        ButtonState.visible = true;
+        ButtonState.processing = false;
+    }
+
+    public function set-buttons-visible() {
+        ButtonState.visible = true;
+    }
+
+    public function show-specs-details() {
+        root.kind = WindowKind.normal;
+        root.headline-visible = false;
+        ContentState.specs-details-visible = true;
+        ButtonState.visible = false;
+        HeaderState.title-text = ContentState.specs-title-details == "" 
+          ? "Details" : ContentState.specs-title-details;
+    }
+
+    public function show-specs-summary() {
+        root.kind = WindowKind.modal;
+        root.headline-visible = true;
+        ContentState.specs-details-visible = false;
+        ButtonState.visible = true;
+        HeaderState.title-text = ContentState.specs-title-summary;
+    }
+
+    // Button click handler - called by slint when any button is clicked, with the button id
+    // We need to keep it on root
+    public function button-clicked(id: string) {
+        if id == NetworkState.button-id {
+            NetworkState.bluetooth-toggle();
+            ButtonState.set-buttons([ NetworkState.button-text ], [ NetworkState.button-id ]);
+            HeaderState.message-text = NetworkState.message-text;
+        }
+        if id == "close" || id == "cancel" || id == "home" {
+            set-homescreen();
+        } else if id == "menu" {
+            //show-menu(
+                //[ "Seed phrase", "Device info", "Change passcode", "Factory reset"], 
+                //[ "seed", "info", "passcode", "reset"]);
+        } else if id == "details" {
+            show-specs-details();
+        } else if id == "back" {
+            if (ContentState.kind == ContentKind.specs) {
+                show-specs-summary();
+            } else {
+                set-homescreen();
+            }
+        } else {
+            ButtonState.processing = true;
+        }
+    }
+
+}
+

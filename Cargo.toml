@@ -1,0 +1,64 @@
+[workspace]
+# name = "hito_firmware" - we need this comment to load build scripts for the workspace
+members = [
+    "crates/crypt0x",
+    "crates/crypt0x/zcash",
+    "crates/hito_core",
+    "crates/hito_slint",
+    "crates/libcrypt0-sys",
+    "crates/hito_ui",
+    "apps/passkeys_spike",
+    "apps/ui_spike",
+    "apps/touch_spike",
+    "apps/slint_spike",
+    "apps/keypad_spike",
+    "apps/log_spike",
+    "apps/qr_spike",
+    "apps/zcash_spike",
+    "apps/zcash_ui_spike",
+    "apps/pczt-to-json",
+    "apps/hito-usb-proxy",
+]
+exclude = ["patches/slint"]
+resolver = "2" # we need this for slint::include_modules!() to work properly with rust_analyzer
+
+[workspace.dependencies]
+hito_core  = { path = "crates/hito_core", default-features = false }
+hito_slint = { path = "crates/hito_slint", default-features = false }
+hito_ui    = { path = "crates/hito_ui", default-features = false }
+crypt0x    = { path = "crates/crypt0x", default-features = false }
+crypt0x-zcash = { path = "crates/crypt0x/zcash", default-features = false }
+libcrypt0-sys = { path = "crates/libcrypt0-sys", default-features = false }
+slint = { version = "=1.14.1", default-features = false, features = ["compat-1-2", "renderer-software"] }
+slint-build = { version = "=1.14.1" } # build-dependency for hito_slint
+resvg = { version = "0.46" }          # build-dependency for hito_slint
+regex = { version = "1" }             # build-dependency for hito_slint
+glob = { version = "0.3" }            # build-dependency for hito
+c_test_wrapper = { path = "crates/c_test_wrapper", default-features = false }
+
+[patch.crates-io]
+slint = { git = "https://github.com/hito-dev/slint.git", branch = "patch/v1.14.1" }
+slint-build = { git = "https://github.com/hito-dev/slint.git", branch = "patch/v1.14.1" }
+i-slint-core = { git = "https://github.com/hito-dev/slint.git", branch = "patch/v1.14.1" }
+i-slint-backend-selector = { git = "https://github.com/hito-dev/slint.git", branch = "patch/v1.14.1" }
+#slint = { path = "../hito-firmware-rust-new/patches/slint/api/rs/slint" }
+#slint-build = { path = "../hito-firmware-rust-new/patches/slint/api/rs/build" }
+#i-slint-core = { path = "../hito-firmware-rust-new/patches/slint/internal/core" }
+#i-slint-backend-selector = { path = "../hito-firmware-rust-new/patches/slint/internal/backends/selector" }
+
+[profile.dev]
+panic = "unwind"
+
+[profile.release]
+strip = "symbols"
+lto = true
+opt-level = "z"
+codegen-units = 1
+panic = "abort"
+debug = 0
+
+# Apply opt-level to ALL dependencies
+[profile.release.package."*"]
+opt-level = "z"
+codegen-units = 1
+strip = true

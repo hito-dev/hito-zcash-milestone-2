@@ -1,0 +1,75 @@
+import { AppState, WindowKind, MainWindow, ContentState, ContentKind } 
+  from "../main.slint";
+import { Button } from "../button.slint";
+import { ButtonState } from "../model.slint";
+import { Theme } from "../theme.slint";
+
+export component StartPreview inherits MainWindow {
+    init => {
+        AppState.kind = WindowKind.lockscreen;
+
+        AppState.set-header("Zcash UI Spike", "");
+        //AppState.set-buttons("OK", "ok", "Cancel", "cancel");
+
+        // ContentState.kind = ContentKind.specs;
+        //ContentState.specs = [
+            //{ name: "From", value: "0x1b6 .. 4373f .. bf78a .. FeeD0" },
+            //{ name: "To", value: "0x1b6 .. 4373f .. bf78a .. FeeD0" },
+            //{ name: "Amount", value: "0.5 ETH" },
+            //{ name: "Network fee", value: "0.01 ETH" },
+        //];
+        //ContentState.form-fields = [ "0x1b6 .. 4373f .. bf78a .. FeeD0" ];
+
+    }
+    property <length> y-start: 50px;
+    property <length> x-start: 20px;
+    property <length> small-font-size: 14px;
+    property <length> big-font-size: 20px;
+    /*
+    Waiting for a command over USB serial:
+            seed <seed_hex> 
+            seed␟\\x01\\x0x40<seed_bin>
+            pczt <pczt_hex>
+            pczt␟\\x01<u16_BE:pczt_len><pczt_bin>
+    */
+    Text {
+        //horizontal-alignment: center;
+        text: "Waiting for a command";
+        y: y-start;
+        x: x-start;
+        font-size: big-font-size;
+    }
+    top_end:=Text {
+        //horizontal-alignment: center;
+        text: "over USB serial:";
+        y: y-start + big-font-size * 1.1;
+        x: x-start;
+        font-size: big-font-size;
+    }
+    top_command:=Text {
+        //horizontal-alignment: center;
+        text: "seed <seed_hex>";
+        y: top_end.y + 2 * big-font-size;
+        x: x-start;
+        font-size: small-font-size;
+    }
+    Text {
+        y: top_command.y + 1.1 * small-font-size;
+        x: x-start;
+        font-size: small-font-size;
+        text: "seed␟\\x01\\x0x40<seed_bin>";
+    }
+    Text {
+        y: top_command.y + 2.2 * small-font-size;
+        x: x-start;
+        font-size: small-font-size;
+        text: "pczt <pczt_hex>";
+    }
+    Text {
+        y: top_command.y + 3.3 * small-font-size;
+        x: x-start;
+        font-size: small-font-size;
+        text: "pczt␟\\x01<u16_BE:pczt_len><pczt_bin>";
+    }
+
+}

@@ -1,0 +1,41 @@
+import { Button, VerticalBox } from "std-widgets.slint";
+
+export component MainWindow inherits Window {
+
+    width: 320px;
+    height: 240px;
+    title: "Hello World";
+    background: white;
+    
+    property <int> click-count: 0;
+    
+    VerticalBox {
+        padding: 20px;
+        spacing: 20px;
+        alignment: center;
+        
+        Text {
+            text: "Hello, World!";
+            font-size: 32px;
+            font-weight: 700;
+            color: #2c3e50;
+            horizontal-alignment: center;
+        }
+        
+        Text {
+            text: click-count == 0 
+              ? "Click the button below!" 
+              : "Button clicked " + click-count + " time" + (click-count == 1 ? "" : "s");
+            font-size: 16px;
+            color: #7f8c8d;
+            horizontal-alignment: center;
+        }
+        
+        Button {
+            text: "Click Me!";
+            clicked => {
+                click-count += 1;
+            }
+        }
+    }
+}

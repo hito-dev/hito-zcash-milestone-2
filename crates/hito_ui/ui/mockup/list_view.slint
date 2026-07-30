@@ -1,0 +1,146 @@
+import { Theme } from "theme.slint";
+
+export component ListView inherits HorizontalLayout {
+    in property <string> title: "";
+    in property <[string]> items: [];
+    in-out property <int> selected-index: -1;
+
+    in-out property <int> page: 0;
+    in property <int> page_size: 3;
+
+    private property <bool> arrows-visible: true;
+
+    padding-top: 5px;
+
+    timer := Timer {
+        interval: 5s;
+        running: true;
+        triggered => {
+            arrows-visible = false;
+            self.running = false;
+        }
+    }
+
+    property <int> page_count: 
+        (items.length + page_size - 1) / page_size;
+
+    function show-arrows() {
+        arrows-visible = true;
+        timer.running = false;
+        timer.running = true;  // restart timer
+    }
+   
+    Rectangle { 
+        visible: page_count > 1;
+        border-width: Theme.debug-border;
+        border-color: Theme.debug-color;
+        opacity: arrows-visible ? 1.0 : 0.0;
+        animate opacity { duration: 300ms; }
+        width: 25px;
+        VerticalLayout {
+            Text { 
+                text: "‹"; 
+                font-size: Theme.label.size;
+                horizontal-alignment: center;
+            }
+        }
+        TouchArea {
+            clicked => {
+                root.show-arrows();
+                if (root.page > 0) {
+                    root.page -= 1;
+                } else {
+                    root.page = root.page_count - 1;
+                }
+            }
+        }
+    }
+    VerticalLayout {
+        //horizontal-stretch: 1;
+        HorizontalLayout {
+            opacity: 0.8;
+            padding-left: 10px;
+            padding-right: 10px;
+            padding-bottom: 3px;
+            Text {
+                text: title;
+                font-size: Theme.label.size;
+                color: Theme.primary-color;
+                //horizontal-alignment: center;
+                //height: self.preferred-height * 1.2;
+                TouchArea { pointer-event(event) => { root.show-arrows(); } }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Text {
+                visible: page_count > 1;
+                font-size: Theme.label.size;
+                text: (page + 1) + "/" + page_count;
+                TouchArea { pointer-event(event) => { root.show-arrows(); } }
+            }
+        }
+        for item[i] in items : Rectangle {
+            visible: i >= page * page_size && i < (page + 1) * page_size;
+            height: self.visible ? self.preferred-height : 0px;
+
+            property <bool> is_selected: i == root.selected_index;
+
+            //background: i == root.selected-index && items.length > 1 ? #DBEAFE : transparent;
+
+
+            Rectangle {
+                background: #DBEAFE;
+                opacity: is_selected ? 1.0 : 0.0;
+                animate opacity { duration: 420ms; easing: ease-out; }
+                border-radius: 2px;
+            }
+
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                padding-top: 2px;
+                padding-bottom: 2px;
+                Text {
+                    //width: parent.width;
+                    horizontal-alignment: left;
+                    text: item;
+                    font-size: Theme.body.size;
+                    color: Theme.primary-color;
+                }
+            }
+            TouchArea {
+                pointer-event(event) => {
+                    root.show-arrows();
+                    if (event.kind == PointerEventKind.down) {
+                        root.selected-index = i;
+                    }
+                }
+            }
+        }
+        Rectangle { vertical-stretch: 1; }
+    }
+    Rectangle {
+        width: 25px;
+        visible: page_count > 1;
+        border-width: Theme.debug-border;
+        border-color: Theme.debug-color;
+        opacity: arrows-visible ? 1.0 : 0.0;
+        animate opacity { duration: 300ms; }
+        VerticalLayout {
+            Text { 
+                text: "›"; 
+                font-size: Theme.label.size;
+                horizontal-alignment: center;
+            }
+        }
+        TouchArea {
+            clicked => {
+                root.show-arrows();
+                if (root.page < root.page_count - 1) {
+                    root.page += 1;
+                } else {
+                    root.page = 0;
+                }
+            }
+        }
+    }
+}

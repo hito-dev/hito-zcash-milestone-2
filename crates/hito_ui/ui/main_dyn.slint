@@ -1,0 +1,1077 @@
+import { Layout } from "layout.slint";
+import { Palette, Theme } from "theme.slint";
+
+import { NetworkState } from "model/network_state.slint";
+
+import { AppState, WindowKind } from "app_state_new.slint";
+import { HeaderState } from "model/header_state.slint";
+import { BrightnessLogo, BrightnessBar, BrightnessController } from "mockup/brightness.slint";
+import { BatteryController } from "mockup/battery.slint";
+
+import "../res/fonts/subset/Roboto-UI.ttf";
+import "../res/fonts/subset/RobotoMono-Addresses.ttf";
+
+//import { ScreenBorders } from "screen-borders.slint";
+
+struct FlatRect { x: length, y: length, width: length, height: length, color: color, border_radius: length, }
+struct FlatText { x: length, y: length, width: length, height: length, centered: bool, size: length, text: string, monospace: bool, opacity: float, }
+//struct ImageData { x: length, y: length, width: length, height: length, source: string, }
+struct FlatTouch { x: length, y: length, width: length, height: length, id: string, }
+
+//struct FlatButton { x: length, y: length, width: length, text: string, color: color, id: string, centered: bool, size: length, }
+struct FlatButton { x: length, y: length, width: length, height: length, text: string, id: string, centered: bool, chevron: bool, size: length, selected: bool, padding: length, keypad_button: bool, opacity: float, monospace: bool, }
+
+// MainWindow is the main component of the app, it contains the common UI elements like header, content and buttons
+export { AppState, NetworkState, Layout, Theme }
+
+export component MainWindow inherits Window {
+ 
+    // Window Kind - the type of the window, e.g. lockscreen, homescreen, modal, etc.
+    in property <WindowKind> kind: AppState.kind;
+
+    // process ui events in your app here
+    callback clicked(id: string) -> bool;
+    
+    width: Layout.screen-width;
+    height: Layout.screen-height;
+    background: white;
+    default-font-family: "HitoUI Medium";
+    default-font-size: Theme.body.size;
+
+    //Text { text: " "; font-size: Theme.body.size; }
+    //Text { text: " "; font-size: Theme.headline.size; }
+    //Text { text: " "; font-size: Theme.label.size; }
+
+    // Do not override - used for internal communication between slint and app
+    callback clicked_slint(id: string);
+    clicked_slint(id) => {
+        // process buntton clicked by slint
+        if clicked(id) {
+            // if callback returns true, it means it was handled
+            return;
+        }
+        AppState.button-clicked(id);
+    }
+
+    title:= Text {
+        in property <string> message : HeaderState.message-text;
+        out property <bool> message-active: message != "" && message-shown;
+
+        private property <bool> message-shown: false;
+
+        Timer {
+            interval: 3s;
+            running: message != "";
+            triggered => {
+                message-shown = false;
+            }
+        }
+
+        height: Theme.headline.size;
+        x: 0px;
+        y: Layout.nav-button-y + (self.height - self.preferred-height) / 2 + 1px;
+        //y: 0px;
+        width: Layout.screen-width;
+        horizontal-alignment: center;
+        //vertical-alignment: bottom;
+
+        text: message-shown ? message : HeaderState.title-text;
+        //opacity: BrightnessController.scale-shown ? 0 : (message-shown ? 0.7 : 1);
+        //opacity: 1;
+
+        // removed - opacity gives + 5kb
+        //states [
+        //    visible when message-shown && message != "": {
+        //        opacity: 1;
+        //        //in { animate opacity { duration: 250ms; } } // +5kb
+        //        //out { animate opacity { duration: 600ms; } }
+        //    }
+        //]
+        changed message => {
+            message-shown = message != "";
+        }
+    }
+
+    Rectangle {
+        // Screen corners
+        // Top left 
+        Rectangle { x: 0px; y: 0px; width: 2px; height: 2px; background: black; }
+        Rectangle { x: 2px; y: 0px; width: 2px; height: 1px; background: black; }
+        Rectangle { x: 0px; y: 2px; width: 1px; height: 2px; background: black; }
+        // Top right
+        Rectangle { x: 318px; y: 0px; width: 2px; height: 2px; background: black; }
+        Rectangle { x: 316px; y: 0px; width: 2px; height: 1px; background: black; }
+        Rectangle { x: 319px; y: 2px; width: 1px; height: 2px; background: black; }
+        // Bottom right
+        Rectangle { x: 318px; y: 238px; width: 2px; height: 2px; background: black; }
+        Rectangle { x: 316px; y: 239px; width: 2px; height: 1px; background: black; }
+        Rectangle { x: 319px; y: 236px; width: 1px; height: 2px; background: black; }
+        // Bottom left
+        Rectangle { x: 0px; y: 238px; width: 2px; height: 2px; background: black; }
+        Rectangle { x: 0px; y: 239px; width: 3px; height: 1px; background: black; }
+        Rectangle { x: 0px; y: 236px; width: 1px; height: 2px; background: black; }
+    } // - SCREEN_BORDERS
+
+    out property <length> headline-height <=> headline.height;
+    out property <length> headline-y <=> headline.y;
+
+    headline := Text {
+        text : AppState.headline-visible ? AppState.headline-text : "";
+        font-size: Theme.headline.size;
+        width: AppState.headline-visible ? Layout.screen-width : 0;
+        y: Theme.headline.size + Layout.nav-button-y;
+        horizontal-alignment: center;
+        vertical-alignment: top;
+        visible: AppState.headline-visible;
+    }
+
+    out property <length> text-measure-width <=> text.width;
+    out property <length> text-measure-preferred-width <=> text.preferred-width;
+    out property <length> text-measure-height <=> text.height;
+    in property <string> text-measure;
+    in property <length> text-measure-size: Theme.body.size;
+    in property <bool> text-measure-monospace: false;
+
+    text := Text {
+        text: text-measure.is-empty ? "≡×‹›↓↑" : text-measure;
+        //text: "0xa2Bb 8F3f 62B9 3107 9F86   572f 9448 2C20 C625 c40c";
+        visible: false;
+        font-size: text-measure-size;
+        font-family: text-measure-monospace ? "HitoMono Medium" : "HitoUI Medium";
+        //font-family: "HitoMono Medium";
+        wrap: word-wrap;
+        //width: 100%;
+        width: 290px;
+    }
+
+    // ----------------------------------------------------------------------------------------
+    // BRIGHTNESS LOGO AND BAR - TODO - optimize to be inline here
+    // ----------------------------------------------------------------------------------------
+    brighness-logo := Image {
+        x: battery.x - self.width - 5px 
+           + (brightness-touch.pressed ? Layout.pressed-padding : 0px);
+        y: Layout.nav-button-y + 5px 
+           + (brightness-touch.pressed ? Layout.pressed-padding : 0px);
+        source: @image-url("../res/img/brightness.png");
+        //width: BrightnessController.scale-shown ? 0px : self.preferred-width;
+        visible: !BrightnessController.scale-shown;
+    }
+
+    brightness-bar := BrightnessBar {
+        x: (Layout.screen-width - self.width) / 2;
+        y: Layout.nav-button-y + 5px;
+        width: 30px;
+        height: 20px;
+        visible: BrightnessController.scale-shown;
+    }
+
+    brightness-touch := TouchArea {
+        x: brighness-logo.x - brighness-logo.width / 2;
+        y: 0px;
+        width: brighness-logo.width * 2;
+        height: brighness-logo.height * 2;
+
+        clicked => {
+            BrightnessController.scale-shown = !BrightnessController.scale-shown;
+        }
+    }
+
+    //Text { text: "abc"; font-size: Theme.body.size; }
+    //Text { text: "def"; font-size: Theme.headline.size; }
+
+    in property <bool> scrollbar-visible: false;
+    in property <[FlatRect]>   rects: [];
+    in property <[FlatText]>   texts: [];
+    in property <[FlatButton]> buttons: [];
+    //in property <[ImageData]> images: [];
+    //in property <[TouchAreaData]> touches: [];
+    //in property <[Button]> touches: [];
+
+    for t in texts : Text {
+        x: t.width == 0.0 ? t.x - self.preferred-width : t.x; 
+        y: t.y; 
+        width: t.width == 0.0 ? self.preferred-width : t.width; 
+        height: t.height;
+        horizontal-alignment: t.centered ? center : left;
+        //color: t.color;
+        font-size: t.size;
+        text: t.text;
+        vertical-alignment: center;
+        font-family: t.monospace ? "HitoMono Medium" : "HitoUI Medium";
+        opacity: t.opacity;
+    }
+    in property <string> nav-button-id: "menu";
+    // }
+    nav_button := Rectangle {
+        x: 2px;
+        y: 2px;
+        width: nav-button-id.is-empty ? 0 : 38px;
+        height: nav-button-id.is-empty ? 0 : 34px;
+        Text {
+            font-size: 29px;
+            //id: nav-button-id;
+            text: nav-button-id == "menu" ? "≡" : (nav-button-id == "close" ? "×" : "‹");
+        }
+        TouchArea {
+            x: 0; y: 0; 
+            width: parent.width; 
+            height: nav-button-id.is-empty ? 0 : parent.height;
+            clicked => {
+                clicked_slint(nav-button-id);
+            }
+        }
+    }
+
+    Rectangle {
+        clip: true;
+        width: 320px;
+        height: 205px;
+        y: 35px;
+
+        Rectangle {
+            y: 0px;
+            height: 1px;
+            background: Theme.primary-color;
+            opacity: scrollbar-visible ? 0.2 : 0;
+        }
+
+
+    // scrollbar
+
+    for r in rects : Rectangle {
+       x: r.x; y: r.y; width: r.width; height: r.height;
+       background: r.color;
+       border-radius: r.border_radius;
+    }
+
+    for b in buttons : Rectangle {
+        x: touch.pressed ? b.x + Layout.pressed-padding : b.x;
+        y: touch.pressed ? b.y + Layout.pressed-padding : b.y;
+        width: b.width;
+        height: b.height;
+        background: b.selected ? (b.id.is-empty ? #2B2F36 : #DBEAFE) : transparent;
+        //background: transparent;
+        border-radius: 2px;
+        opacity: b.opacity;
+        Text {
+            text: "›";
+            x: b.width;
+            font-size: b.size;
+            y: 0;
+            visible: b.chevron;
+            height: b.height;
+            vertical-alignment: center;
+        }
+        if b.keypad_button: Text {
+            y: tx.y - self.font-size;
+            text: b.text;
+            color: Theme.clicked-color;
+            font-size: Theme.headline.size;
+            vertical-alignment: center;
+            visible: touch.pressed;
+        }
+        tx := Text {
+            x: b.padding;
+            y: 0;
+            width: b.width;
+            height: b.height;
+            text: b.text;
+            font-size: b.size;
+            horizontal-alignment: b.centered ? center : left;
+            vertical-alignment: center;
+            font-family: b.monospace ? "HitoMono Medium" : "HitoUI Medium";
+            color: b.id.is-empty && b.selected ? white : black;
+            wrap: word-wrap;
+        }
+        touch := TouchArea {
+            x: 0; y: 0; 
+            width: parent.width; 
+            height: b.id.is-empty ? 0 : parent.height;
+            clicked => {
+                clicked_slint(b.id);
+            }
+        }
+    }
+    } // Clipping rectangle
+
+    //Text {
+    //    Rectangle {
+    //        x: -2px;
+    //        y: -2px;
+    //        border-radius: 2px;
+
+    //    }
+    //    //x: b.x; y: b.y; 
+    //    x: touch.pressed ? b.x + Layout.pressed-padding : b.x;
+    //    y: touch.pressed ? b.y + Layout.pressed-padding : b.y;
+    //    //width: touch.pressed ? b.width - Layout.pressed-padding * 2 : b.width;
+    //    text: b.text;
+    //    //color: b.color;
+    //    horizontal-alignment: b.centered ? center : left;
+    //    //horizontal-alignment: center;
+    //    vertical-alignment: center;
+    //    //font-size: Theme.button.size;
+    //    font-size: b.size;
+    //    touch := TouchArea {
+    //        x: 0; y: 0; width: parent.width; height: parent.height;
+    //        //x: 0px; y: 0px; width: 100px; height: 100px;
+    //        clicked => {
+    //            clicked_slint(b.id);
+    //        }
+    //    }
+    //    Text {
+    //        text: "›";
+    //        x: b.width;
+    //        y: 0;
+    //        visible: b.chevron;
+    //        height: Theme.button.size * 2;
+    //        vertical-alignment: center;
+    //    }
+    //}
+
+    //Text {
+    //    x: touch.pressed ? 3px : 0px; 
+    //    y: touch.pressed ? 3px : 0px;
+    //    width: touch.pressed ? 77px : 80px;
+    //    height: touch.pressed ? 77px : 80px;
+    //    text: "Button";
+    //    horizontal-alignment: center;
+    //    vertical-alignment: center;
+    //    touch := TouchArea {
+    //        x: 0; y: 0; width: parent.width; height: parent.height;
+    //        clicked => {
+    //            clicked_slint("button1");
+    //        }
+    //    }
+    //}
+
+    // for r in rects : Rectangle {
+    //     x: r.x; y: r.y; width: r.width; height: r.height;
+    //     background: r.color;
+    // }
+    // for t in texts : Text {
+    //     x: t.x; y: t.y; width: t.width;
+    //     horizontal-alignment: t.centered ? center : left;
+    //     //color: r.color;
+    // }
+
+    //for i in images : Image {
+        //x: t.x; y: t.y; width: t.width; height: t.height;
+        //source: @image-url(i.source);
+    //}
+    battery := Image {
+        x : Layout.screen-width - self.width - Layout.nav-button-x;
+        y : Layout.nav-button-y + 9px;
+        source: @image-url("../res/img/battery.png");
+    }
+    // Battery level indicator (fill) - matches C firmware color logic
+    Rectangle {
+        x: battery.x + 2px;
+        y: battery.y + 2px;
+        width: max(2px, (battery.width - 6px) * BatteryController.battery-level / 100);
+        height: battery.height - 4px;
+        background: BatteryController.battery-level < 33 ? #fc0606 : (BatteryController.battery-level < 55 ? #fee400 : #24e40a);
+    }
+    // brightness := Image {
+    //     x : battery.x - self.width - 5px;
+    //     y : Layout.nav-button-y + 1px;
+    //     source: @image-url("../res/img/brightness.png");
+    // }
+    nfc := Image {
+        y: 50px + headline.y + headline.height - self.height / 2;
+        x: Layout.screen-width / 2 - self.width - Layout.nav-button-x;
+        source: @image-url("../res/img/nfc.png");
+        visible : NetworkState.visible;
+        opacity: NetworkState.bluetooth-active ? 0.7 : 1;
+    }
+    ble := Image {
+        y: 50px + headline.y + headline.height - self.height / 2;
+        x: Layout.screen-width / 2 + Layout.nav-button-x / 2;
+        source: @image-url("../res/img/ble.png");
+        visible : NetworkState.visible;
+        opacity: NetworkState.bluetooth-active ? 1 : 0.2;
+    }
+
+    //for touches in touches : TouchArea {
+    //    x: touches.x; y: touches.y; width: touches.width; height: touches.height;
+    //    clicked => {
+    //        clicked_slint(touches.id);
+    //    }
+    //}
+
+/*
+    // ----------------------------------------------------------------------------------------
+    // SCREEN_BORDERS
+    // ----------------------------------------------------------------------------------------
+    Rectangle {
+        // Screen corners
+        // Top left 
+        Rectangle { x: 0px; y: 0px; width: 2px; height: 2px; background: black; }
+        Rectangle { x: 2px; y: 0px; width: 2px; height: 1px; background: black; }
+        Rectangle { x: 0px; y: 2px; width: 1px; height: 2px; background: black; }
+        // Top right
+        Rectangle { x: 318px; y: 0px; width: 2px; height: 2px; background: black; }
+        Rectangle { x: 316px; y: 0px; width: 2px; height: 1px; background: black; }
+        Rectangle { x: 319px; y: 2px; width: 1px; height: 2px; background: black; }
+        // Bottom right
+        Rectangle { x: 318px; y: 238px; width: 2px; height: 2px; background: black; }
+        Rectangle { x: 316px; y: 239px; width: 2px; height: 1px; background: black; }
+        Rectangle { x: 319px; y: 236px; width: 1px; height: 2px; background: black; }
+        // Bottom left
+        Rectangle { x: 0px; y: 238px; width: 2px; height: 2px; background: black; }
+        Rectangle { x: 0px; y: 239px; width: 3px; height: 1px; background: black; }
+        Rectangle { x: 0px; y: 236px; width: 1px; height: 2px; background: black; }
+    } // - SCREEN_BORDERS
+
+    // ----------------------------------------------------------------------------------------
+    // NAVIGATION_BUTTON
+    // ----------------------------------------------------------------------------------------
+    Rectangle {
+        if kind == WindowKind.homescreen : Rectangle {
+
+            x: touch_menu.pressed 
+                ? Layout.nav-button-x + Layout.pressed-padding 
+                : Layout.nav-button-x;
+            y: touch_menu.pressed 
+                ? Layout.nav-button-y + Layout.pressed-padding 
+                : Layout.nav-button-y;
+            width: 28px;
+            height: 28px;
+
+            Rectangle { 
+                y: parent.height * 0.20; width: parent.width;
+                background: touch_menu.pressed ? Theme.highlight-color : Theme.button-color;
+                border-radius: 1px; height: 2px; 
+            }
+            Rectangle { 
+                y: parent.height / 2; width: parent.width;
+                background: touch_menu.pressed ? Theme.highlight-color : Theme.button-color;
+                border-radius: 1px; height: 2px; 
+            }
+            Rectangle { 
+                y: parent.height * 0.8; width: parent.width;
+                background: touch_menu.pressed ? Theme.highlight-color : Theme.button-color;
+                border-radius: 1px; height: 2px; 
+            }
+        }
+        if kind == WindowKind.modal || kind == WindowKind.normal || kind == WindowKind.menu : Text {
+            x: touch_menu.pressed ? Layout.nav-text-x + Layout.pressed-padding : Layout.nav-text-x;
+            y: (root.kind == WindowKind.modal ? 2px : 0px) + 
+               (touch_menu.pressed ? Layout.nav-text-y + Layout.pressed-padding : Layout.nav-text-y);
+            font-size: Theme.headline.size;
+            text: root.kind == WindowKind.modal ? "×" : "‹";
+            color: touch_menu.pressed ? Theme.highlight-color : Theme.button-color;
+        }
+        touch_menu := TouchArea {
+            x: 0px;
+            y: 0px;
+            width: Theme.headline.size * 2;
+            height: Theme.headline.size * 2;
+            clicked => clicked_slint(kind == WindowKind.homescreen
+               ? "menu" 
+               : root.kind == WindowKind.modal ? "close" : "back");
+        }
+    } // - NAVIGATION_BUTTON
+
+    // ----------------------------------------------------------------------------------------
+    // TITLE_AND_MESSAGE
+    // ----------------------------------------------------------------------------------------
+    title:= Text {
+        in property <string> message : HeaderState.message-text;
+        out property <bool> message-active: message != "" && message-shown;
+
+        private property <bool> message-shown: false;
+
+        Timer {
+            interval: 3s;
+            running: message != "";
+            triggered => {
+                message-shown = false;
+            }
+        }
+
+        height: Theme.headline.size;
+        x: 0px;
+        y: Layout.nav-button-y + (self.height - self.preferred-height) / 2 + 2px;
+        //y: 0px;
+        width: Layout.screen-width;
+        horizontal-alignment: center;
+        //vertical-alignment: bottom;
+
+        text: message-shown ? message : HeaderState.title-text;
+        //opacity: BrightnessController.scale-shown ? 0 : (message-shown ? 0.7 : 1);
+        //opacity: 1;
+
+        // removed - opacity gives + 5kb
+        //states [
+        //    visible when message-shown && message != "": {
+        //        opacity: 1;
+        //        //in { animate opacity { duration: 250ms; } } // +5kb
+        //        //out { animate opacity { duration: 600ms; } }
+        //    }
+        //]
+        changed message => {
+            message-shown = message != "";
+        }
+    }
+
+    // ----------------------------------------------------------------------------------------
+    // BRIGHTNESS LOGO AND BAR - TODO - optimize to be inline here
+    // ----------------------------------------------------------------------------------------
+    brighness-logo := Image {
+        x: battery.x - self.width - 5px 
+           + (brightness-touch.pressed ? Layout.pressed-padding : 0px);
+        y: Layout.nav-button-y + 5px 
+           + (brightness-touch.pressed ? Layout.pressed-padding : 0px);
+        source: @image-url("../res/img/brightness.png");
+        //width: BrightnessController.scale-shown ? 0px : self.preferred-width;
+        visible: !BrightnessController.scale-shown;
+    }
+
+    brightness-bar := BrightnessBar {
+        x: (Layout.screen-width - self.width) / 2;
+        y: Layout.nav-button-y + 5px;
+        width: 30px;
+        height: 20px;
+        visible: BrightnessController.scale-shown;
+    }
+
+    brightness-touch := TouchArea {
+        x: brighness-logo.x - brighness-logo.width / 2;
+        y: 0px;
+        width: brighness-logo.width * 2;
+        height: brighness-logo.height * 2;
+
+        clicked => {
+            BrightnessController.scale-shown = !BrightnessController.scale-shown;
+        }
+    }
+
+    // ----------------------------------------------------------------------------------------
+    // BATTERY
+    // ----------------------------------------------------------------------------------------
+    battery := Image {
+        source: @image-url("../res/img/battery.png");
+        y: title.height / 2;
+        x: Layout.screen-width - self.width - Layout.nav-button-x;
+    }
+    // Battery level indicator (fill) - matches C firmware color logic
+    Rectangle {
+        x: battery.x + 2px;
+        y: battery.y + 2px;
+        width: max(2px, (battery.width - 6px) * BatteryController.battery-level / 100);
+        height: battery.height - 4px;
+        background: BatteryController.battery-level < 33 ? #fc0606 : (BatteryController.battery-level < 55 ? #fee400 : #24e40a);
+    }
+
+    // removed - 2kb
+    // Timer {
+    //     interval: 5s;
+    //     running: true;
+    //     triggered => {
+    //         BatteryController.battery-level-request();
+    //     }
+    // }
+
+    
+
+    // ----------------------------------------------------------------------------------------
+    // HEADLINE
+    // ----------------------------------------------------------------------------------------
+    headline := Text {
+        text : AppState.headline-visible ? AppState.headline-text : "";
+        font-size: Theme.headline.size;
+        width: AppState.headline-visible ? Layout.screen-width : 0;
+        y: Theme.headline.size + Layout.nav-button-y;
+        horizontal-alignment: center;
+        vertical-alignment: top;
+        visible: AppState.headline-visible;
+    }
+
+    // ----------------------------------------------------------------------------------------
+    // NETWORK_STATE
+    // ----------------------------------------------------------------------------------------
+    nfc := Image {
+      source: @image-url("../res/img/nfc.png");
+      //width: NetworkState.visible ? 44px : 0px;
+      //width: 44px;
+      //visible: NetworkState.visible;
+      y: headline.y + headline.height + self.height / 2;
+      x: Layout.screen-width / 2 - self.width - Layout.nav-button-x;
+      opacity: ContentState.kind != ContentKind.network ? 0 : 
+        (NetworkState.bluetooth-active ? 0.7 : 1);
+          //? (sin(animation-tick() / 3s * 360deg) + 1) / 5 + 0.5
+          //: 0.7);
+    }
+    Image {
+      source: @image-url("../res/img/ble.png");
+      //height: 36px;
+      //width: NetworkState.visible ? 30px : 0px;
+      //wid
+      //visible: NetworkState.visible;
+      colorize: Theme.primary-color;
+      x: Layout.screen-width / 2 + Layout.nav-button-x / 2;
+      y: nfc.y + (nfc.height - self.height) / 2;
+      //colorize: Theme.inactive-color;
+      opacity: ContentState.kind != ContentKind.network ? 0 : 
+        (NetworkState.bluetooth-active ? 1 : 0.2);
+        //(NetworkState.bluetooth-active 
+        //  ? (sin(animation-tick() / 1.5s * 360deg) + 1) / 5 + 0.5
+        //  : 0.2);
+    }
+    */
+
+/*
+    // ----------------------------------------------------------------------------------------
+    // CONTENT_LIST_VIEW
+    // ----------------------------------------------------------------------------------------
+    in-out property <int> page: 0;
+    in-out property <int> page_size: 3;
+    property <int> page_count: 
+        (ContentState.list-items.length + page_size - 1) / page_size;
+
+    // LIST_VIEW_TITLE
+    list_view_title := Text {
+        x: Layout.list-view-button-w + Layout.list-view-selected-padding-x;
+        y: headline.y + headline.height + Theme.label.size / 2;
+        text: ContentState.list-title;
+        font-size: Theme.label.size;
+        color: Theme.primary-color;
+        opacity: 0.8;
+        height: ContentState.is-listview ? self.preferred-height : 0px;
+        //horizontal-alignment: center;
+        //height: self.preferred-height * 1.2;
+        //TouchArea { pointer-event(event) => { root.show-arrows(); } }
+    }
+    Text {
+        x: Layout.screen-width - self.width - Layout.list-view-button-w - Layout.list-view-border-w;
+        y: list_view_title.y;
+        visible: page_count > 1;
+        font-size: Theme.label.size;
+        text: (page + 1) + "/" + page_count;
+        height: ContentState.is-listview ? self.preferred-height : 0px;
+        //TouchArea { pointer-event(event) => { root.show-arrows(); } }
+    }
+    // LIST_VIEW_NAV_BUTTON_LEFT
+    Text { 
+        x: touch-lv-left.pressed ? Layout.pressed-padding : 0px;
+        y: touch-lv-left.pressed ? list_view_title.y + Layout.pressed-padding : list_view_title.y;
+        visible: page_count > 1;
+        width: Layout.list-view-button-w;
+        height: ContentState.is-listview ? Layout.screen-height - self.y : 0px;
+
+        text: "‹"; 
+        font-size: Theme.label.size;
+        horizontal-alignment: center;
+
+        touch-lv-left := TouchArea {
+            width: ContentState.is-listview ? parent.width * 2 : 0px;
+            clicked => {
+                //root.show-arrows();
+                if (root.page > 0) {
+                    root.page -= 1;
+                } else {
+                    root.page = root.page_count - 1;
+                }
+            }
+        }
+    }
+    // LIST_VIEW_NAV_BUTTON_RIGHT
+    Text { 
+        x: (Layout.screen-width - Layout.list-view-button-w) + 
+           (touch-lv-right.pressed ? Layout.pressed-padding : 0px);
+        y: touch-lv-right.pressed ? list_view_title.y + Layout.pressed-padding : list_view_title.y;
+        visible: page_count > 1;
+        width: 25px;
+        height: ContentState.is-listview ? Layout.screen-height - self.y : 0px;
+
+        text: "›"; 
+        font-size: Theme.label.size;
+        horizontal-alignment: center;
+
+        touch-lv-right := TouchArea {
+            x: -parent.width;
+            width: ContentState.is-listview ? parent.width * 2 : 0px;
+            clicked => {
+                //root.show-arrows();
+                if (root.page > 0) {
+                    root.page -= 1;
+                } else {
+                    root.page = root.page_count - 1;
+                }
+            }
+        }
+    }
+    // LIST_VIEW_SELECTED_ITEM_BG
+    in-out property <int> selected-index: 0;
+    out property <length> list-view-item-height: Theme.body.size + Layout.list-view-border-h * 2;
+    Rectangle {
+        x: Layout.list-view-button-w;
+        y: list_view_title.y + list_view_title.height + Layout.list-view-border-h / 2 +
+           (selected-index - page * page_size) * list-view-item-height;
+        height: selected-index < page * page_size || selected-index >= (page + 1) * page_size
+                ? 0px 
+                : Theme.body.size + Layout.list-view-border-h * 2;
+        width: ContentState.is-listview 
+               ? Layout.screen-width - Layout.list-view-button-w * 2 : 0px;
+        background: #DBEAFE;
+        border-radius: 2px;
+        //animate opacity { duration: 420ms; easing: ease-out; }
+    }
+
+    // LIST_VIEW_ITEMS
+    for item[i] in ContentState.list-items : Text {
+        x: Layout.list-view-button-w + Layout.list-view-border-w;
+        y: list_view_title.y + list_view_title.height + Layout.list-view-border-h +
+           (i - page * page_size) * list-view-item-height;
+
+        text: item;
+        font-size: Theme.body.size;
+        color: Theme.primary-color;
+
+        width: ContentState.is-listview ? self.preferred-width : 0px;
+
+        height: i >= page * page_size && i < (page + 1) * page_size ? self.preferred-height : 0px;
+    }
+    TouchArea {
+        x: Layout.list-view-button-w + Layout.list-view-border-w;
+        y: list_view_title.y + list_view_title.height;
+        width: ContentState.is-listview ? Layout.screen-width - Layout.list-view-button-w * 2 - Layout.list-view-border-w * 2 : 0px;
+        height: ContentState.is-listview ? list-view-item-height * page_size : 0px;
+        //width: 320px;
+        //height: 240px;
+
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                selected-index = self.pressed-y / list-view-item-height + page * page_size;
+                if (selected-index >= ContentState.list-items.length) {
+                    selected-index = ContentState.list-items.length - 1;
+                }
+                if (selected-index < 0) {
+                    selected-index = 0;
+                }
+                //selected-index = 1;
+            }
+        }
+    }
+
+
+        // Content
+        // Content { 
+        //     y: headline.y + headline.height;
+        //     clicked(id) => { clicked_slint(id); }
+        // }
+
+
+    // ----------------------------------------------------------------------------------------
+    // SPECS_SUMMARY_HEADER
+    // ----------------------------------------------------------------------------------------
+    badge := Rectangle {
+        x: summary-x - Layout.list-view-border-w / 2;
+        y: headline.y + headline.height + Layout.headline-padding;
+        background: #2B2F36;
+        border-radius: Layout.list-view-border-h / 2;
+        width: ContentState.specs-summary-visible && ContentState.specs-badge-summary != ""
+               ? self.preferred-width + Layout.list-view-border-w : 0px;
+        height: ContentState.specs-summary-visible
+                ? self.preferred-height + Layout.list-view-border-h : 0px;
+        Text {
+            color: white;
+            text: ContentState.specs-badge-summary;
+            font-size: Theme.label.size;
+        }
+    }
+    details := Text {
+        x: (touch_details.pressed ? Layout.pressed-padding : 0px) + 
+           Layout.screen-width - self.preferred-width - badge.x;
+        y: (touch_details.pressed ? Layout.pressed-padding : 0px) +
+           badge.y + Layout.list-view-border-h / 2;
+        //opacity: details.length > 0 ? 0.9 : 0.0;
+        text: "Details ›";
+        width: ContentState.specs-summary-visible && ContentState.specs-has-details
+               ? self.preferred-width : 0px;
+        //vertical-alignment: bottom;
+        horizontal-alignment: center;
+        font-size: Theme.label.size;
+        //height: self.preferred-height + (touch.pressed ? 4px : 0px);
+    }
+    touch_details := TouchArea {
+        x: 0;
+        y: badge.y - badge.height;
+        width: Layout.screen-width;
+        height: badge.height * 3;
+        clicked => {
+            if (ContentState.specs-has-details) {
+                clicked_slint("details");
+            }
+        }
+    }
+
+    // ----------------------------------------------------------------------------------------
+    // SPECS_SUMMARY_ITEMS
+    // ----------------------------------------------------------------------------------------
+    out property <length> summary-x: (Layout.screen-width - 
+       (summary-value-0.width > summary-value-1.width 
+        ? summary-value-0.width 
+        : summary-value-1.width)) / 2;
+
+    summary-name-0 := Text {
+        x: summary-x;
+        y: badge.y + badge.height + Layout.headline-padding;
+        text: ContentState.specs-summary.length > 0 ? ContentState.specs-summary[0].name : "";
+        opacity: Theme.label-opacity;
+        font-size: Theme.label.size;
+        color: Theme.primary-color;
+        height: ContentState.specs-summary-visible ? self.preferred-height : 0px;
+    }
+    summary-value-0 := Text {
+        x: summary-x;
+        y: summary-name-0.y + summary-name-0.height - Layout.list-view-border-h / 4;
+        text: ContentState.specs-summary.length > 0 ? ContentState.specs-summary[0].value : "";
+        font-size: Theme.body.size;
+        color: Theme.primary-color;
+        wrap: word-wrap;
+        font-family: ContentState.specs-summary[0].monospace ? "HitoMono Medium" : "";
+        width: self.preferred-width > 280px ? 280px : self.preferred-width;
+        height: ContentState.specs-summary-visible ? self.preferred-height : 0px;
+    }
+    summary-name-1 := Text {
+        x: summary-x;
+        y: summary-value-0.y + summary-value-0.height + Layout.headline-padding / 2;
+        text: ContentState.specs-summary.length > 1 ? ContentState.specs-summary[1].name : "";
+        opacity: Theme.label-opacity;
+        font-size: Theme.label.size;
+        color: Theme.primary-color;
+        height: ContentState.specs-summary-visible ? self.preferred-height : 0px;
+    }
+    summary-value-1 := Text {
+        x: summary-x;
+        y: summary-name-1.y + summary-name-1.height - Layout.list-view-border-h / 4;
+        text: ContentState.specs-summary.length > 1 ? ContentState.specs-summary[1].value : "";
+        font-size: Theme.body.size;
+        color: Theme.primary-color;
+        wrap: word-wrap;
+        font-family: ContentState.specs-summary[1].monospace ? "HitoMono Medium" : "";
+        height: ContentState.specs-summary-visible ? self.preferred-height : 0px;
+    }
+
+    // ----------------------------------------------------------------------------------------
+    // SPECS_DETAIL_ITEMS
+    // ----------------------------------------------------------------------------------------
+    Rectangle {
+        y: title.y + title.height;
+        width: ContentState.specs-details-visible ? Layout.screen-width : 0px;
+        height: Layout.screen-height - self.y;
+
+        scroll := Flickable {
+            flicked => {
+                ContentState.specs-details-scroll-y = scroll.viewport-y;
+            }
+            y: 0px;
+            width: parent.width;
+            viewport-y: ContentState.specs-details-scroll-y;
+            viewport-height: inner.preferred-height;
+
+            inner := VerticalLayout {
+                padding-bottom: 25px;
+                padding-left: 17px;
+                padding-right: 17px;
+
+                spacing: 6px;
+                for item[i] in ContentState.specs-details : VerticalLayout {
+                    //visible: i >= page * page_size && i < (page + 1) * page_size;
+                    //Rectangle {
+                        Text {
+                            width: 100%;
+                            opacity: 0.7;
+                            text: item.name;
+                            font-size: Theme.label.size;
+                            color: Theme.primary-color;
+                            vertical-alignment: top;
+                            horizontal-alignment: left;
+                        }
+                    //}
+                    //Rectangle { 
+                        Text {
+                            width: 100%;
+                        //visible: i >= page * page_size && i < (page + 1) * page_size;
+                        //width: parent.width;
+                        horizontal-alignment: left;
+                        text: item.value; 
+                        //font-size: Theme.label.size;
+                        font-size: 18px;
+                        //overflow: elide;
+                        wrap: word-wrap;
+                        color: Theme.primary-color;
+                            vertical-alignment: top;
+                            //font-family: "Roboto Mono";
+                            font-family: item.monospace ? "HitoMono Medium" : "";
+                            //font-family: "HitoMono";
+                    } 
+                    //}
+                    //Rectangle {
+                    //    Text {
+                    //        width: 100%;
+                    //        //visible: i >= page * page_size && i < (page + 1) * page_size;
+                    //        text: " › "; 
+                    //        vertical-alignment: bottom;
+                    //        font-size: Theme.label.size;
+                    //        //height: 25px;
+                    //    }
+                    //}
+                }
+
+            }
+        }
+        property<length> thumb-height: scroll.viewport-height >= scroll.height ? 0px :
+            max(18px, scroll.height * scroll.height / scroll.viewport-height);
+        property<length> thumb-y: scroll.viewport-y * (self.height - thumb-height) / 1px;
+
+        Rectangle {
+            x: parent.width - Layout.scrollbar-width;
+            y: thumb-y;
+            width: Layout.scrollbar-width;
+            height: ContentState.kind == ContentKind.specs &&
+                    ContentState.specs-details-visible 
+                    && scroll.viewport-height > scroll.height
+                    ? thumb-height : 0px;
+
+            background: #808080;
+            border-radius: 2px;
+        }
+    }
+
+    // ----------------------------------------------------------------------------------------
+    // BOTTOM_BUTTONS
+    // ----------------------------------------------------------------------------------------
+    Rectangle {
+        visible: ButtonState.visible;
+
+        in-out property <int> processing_frame;
+
+        Timer {
+            interval: 100ms;
+            running: ButtonState.processing;
+            triggered() => {
+                processing_frame = Math.mod(processing_frame + 1, 10);
+            }
+        }
+
+        in-out property <string> processing_label:
+            (processing_frame == 0 ? "⠋" :
+             processing_frame == 1 ? "⠙" :
+             processing_frame == 2 ? "⠹" :
+             processing_frame == 3 ? "⠸" :
+             processing_frame == 4 ? "⠼" :
+             processing_frame == 5 ? "⠴" :
+             processing_frame == 6 ? "⠦" :
+             processing_frame == 7 ? "⠧" :
+             processing_frame == 8 ? "⠇" :
+                          "⠏") + " Processing  ";
+
+        in property <[string]> names: 
+            ButtonState.processing ? [ processing_label ] : ButtonState.names;
+        private property <length> btn_width: names.length > 0 ? t_button_measure.preferred-width / names.length : 0px;
+        private property <length> btn_gap : (Layout.screen-width - btn_width * names.length) / (names.length + 1);
+
+        t_button_measure := Text {
+            text: names.length == 3
+                  ? names[0] + " " + names[1] + " " + names[2]
+                  : (names.length == 2 
+                     ? names[0] + " " + names[1]
+                     : (names.length == 1 ? names[0] : ""));
+            font-size: Theme.body.size;
+            visible: false;
+        }
+        button1 := Text { 
+            x: btn_gap / 2 + (btn_width + btn_gap) * 0 + 
+               (touch_button_1.pressed ? Layout.pressed-padding : 0px);
+            y: 240px - Theme.button.size * 2 +
+               (touch_button_1.pressed ? Layout.pressed-padding : 0px);
+            width: names.length > 0 ? btn_gap + btn_width : 0px;
+            height: names.length > 0 ? self.preferred-height : 0px;
+            text: names.length > 0 ? names[0] : "";
+            color: touch_button_1.pressed ? Theme.highlight-color :
+                (ButtonState.processing ? Theme.primary-color : Theme.button-color);
+            opacity: ButtonState.processing ? 0.8 : 1;
+            horizontal-alignment: center;
+        } 
+        button2 := Text {
+            x: btn_gap / 2 + (btn_width + btn_gap) * 1 + 
+               (touch_button_2.pressed ? Layout.pressed-padding : 0px);
+            y: 240px - Theme.button.size * 2 +
+               (touch_button_2.pressed ? Layout.pressed-padding : 0px);
+            width: names.length > 1 ? btn_gap + btn_width : 0px;
+            height: names.length > 1 ? self.preferred-height : 0px;
+            text: names.length > 1 ? names[1] : "";
+            color: touch_button_2.pressed ? Theme.highlight-color : Theme.button-color;
+            horizontal-alignment: center;
+        }
+        button3 := Text {
+            x: btn_gap / 2 + (btn_width + btn_gap) * 2 + 
+               (touch_button_3.pressed ? Layout.pressed-padding : 0px);
+            y: 240px - Theme.button.size * 2 +
+               (touch_button_3.pressed ? Layout.pressed-padding : 0px);
+            width: names.length > 2 ? btn_gap + btn_width : 0px;
+            height: names.length > 2 ? self.preferred-height : 0px;
+            text: names.length > 2 ? names[2] : "";
+            color: touch_button_3.pressed ? Theme.highlight-color : Theme.button-color;
+            horizontal-alignment: center;
+        }
+        touch_button_1 := TouchArea {
+           enabled: !ButtonState.processing;
+           x: button1.x;
+           y: button1.y - button1.height / 2;
+           //y: 120px;
+           width: button1.width;
+           height: button1.height * 2;
+           clicked => clicked_slint(ButtonState.ids[0]);
+        }
+        touch_button_2 := TouchArea {
+           x: button2.x;
+           y: button2.y - button2.height / 2;
+           width: button2.width;
+           height: button2.height * 2;
+           clicked => clicked_slint(ButtonState.ids[1]);
+        }
+        touch_button_3 := TouchArea {
+           x: button3.x;
+           y: button3.y - button3.height / 2;
+           width: button3.width;
+           height: button3.height * 2;
+           clicked => clicked_slint(ButtonState.ids[2]);
+        }
+    } // - BOTTOM_BUTTONS
+    
+    // ----------------------------------------------------------------------------------------
+    // MENU
+    // ----------------------------------------------------------------------------------------
+    Rectangle {
+        visible: ContentState.kind == ContentKind.menu && AppState.kind == WindowKind.menu;
+        for item[i] in ButtonState.names : Text {
+            x: 75px + (touch.pressed ? Layout.pressed-padding : 0px);
+            y: title.y + title.height + i * (self.height * 1.8) + (touch.pressed ? Layout.pressed-padding : 0px) + self.height;
+            text: ButtonState.names[i];
+            font-size: Theme.body.size;
+            color: touch.pressed ? Theme.highlight-color : Theme.button-color;
+            Text {
+                x: (touch.pressed ? Layout.pressed-padding * 2: 0px) + 
+                    Layout.screen-width - parent.x * 1.8 - self.width;
+                text: parent.text != "" ? "›" : "";
+                font-size: Theme.body.size;
+                color: touch.pressed ? Theme.highlight-color : Theme.button-color;
+                //visible: false;
+            }
+            touch := TouchArea {
+                x: 0px;
+                y: 0px;
+                width: Layout.screen-width;
+                //height: self.preferred-height;
+                clicked => {
+                    clicked_slint(ButtonState.ids[i]);
+                }
+            }
+        }
+    }
+    */
+}

@@ -1,0 +1,21 @@
+
+export global ButtonState {
+
+    in-out property <bool> visible: true;
+    in-out property <bool> processing: false;
+    in-out property <string> primary-text: "";
+    in-out property <string> primary-id: "";
+    in-out property <string> secondary-text: "";
+    in-out property <string> secondary-id: "";
+
+    in-out property <[string]> names : [];
+    in-out property <[string]> ids   : [];
+
+    callback on-clicked(id: string);
+
+    public function set-buttons(names : [string], ids: [string]) {
+        root.names = names;
+        root.ids = ids;
+    }
+}
+

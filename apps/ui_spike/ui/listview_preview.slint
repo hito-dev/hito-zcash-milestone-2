@@ -1,0 +1,29 @@
+import { MainWindow, AppState } from "../../../crates/hito_ui/ui/main_new.slint";
+
+export component WebauthnLoginPreview inherits MainWindow {
+    init => {
+        AppState.show-request-listview(
+            "Login request", "webauthn.io",
+            "Choose username", [
+                 "text@example.com",
+                 "hello@hito.xyz",
+                 "john.doe@example.com",
+                 "mike@hito.xyz",
+                 "john.doe@gmail.com",
+                 //"say@hito.xyz",
+            ],
+        );
+    }
+}
+
+
+export component WebauthnRegisterPreview inherits MainWindow {
+    init => {
+        AppState.show-request-specs(
+            "Register request", "webauthn.io",
+            [ { name: "Username", value: "john.doe@example.com" } ],
+            [],
+        );
+    }
+}
+

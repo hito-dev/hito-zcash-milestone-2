@@ -1,0 +1,99 @@
+import { Theme } from "theme.slint";
+
+export component HamburgerIcon inherits Rectangle {
+
+    in-out property <color> icon-color: Theme.primary-color;
+    //width: 20px;
+    //height: 20px;
+    //border-width: Theme.debug-border;
+    //border-color: Theme.debug-color;
+    //VerticalLayout {
+        //width: parent.width * 0.8;
+        //Rectangle { vertical-stretch: 0.5; }
+        Rectangle { 
+            y: parent.height * 0.20;
+            background: icon-color; border-radius: 1px; height: 2px; 
+            width: parent.width;
+        }
+        Rectangle { 
+            y: parent.height / 2;
+            background: icon-color; border-radius: 1px; height: 2px; 
+            width: parent.width;
+        }
+        Rectangle { 
+            y: parent.height * 0.8;
+            background: icon-color; border-radius: 1px; height: 2px; 
+            width: parent.width;
+        }
+        //Rectangle { vertical-stretch: 1; }
+        //Rectangle { background: icon-color; border-radius: 1px; height: 2px; }
+        //Rectangle { vertical-stretch: 1; }
+        //Rectangle { background: icon-color; border-radius: 1px; height: 2px; }
+        //Rectangle { vertical-stretch: 0.5; }
+    //}
+
+    //callback clicked();
+}
+
+export enum NavButtonKind {
+    menu,
+    close,
+    back,
+    none,
+}
+
+export component NavButton inherits Rectangle {
+
+    in property <NavButtonKind> kind: NavButtonKind.menu;
+
+    in-out property <color> button-color: Theme.primary-color;
+
+    callback clicked(id: string);
+
+    border-width: Theme.debug-border;
+    border-color: Theme.debug-color;
+
+    visible: kind != NavButtonKind.none;
+
+    // if kind == NavButtonKind.menu : HamburgerIcon {
+    //     icon-color: button-color;
+    // }
+
+    HorizontalLayout {
+        padding-top: touch.pressed ? 4px : 2px;
+        padding-left: touch.pressed ? 4px : 2px;
+        padding-bottom: !touch.pressed ? 4px : 2px;
+        padding-right: !touch.pressed ? 4px : 2px;
+        Rectangle {
+            HamburgerIcon {
+                visible: root.kind == NavButtonKind.menu;
+                icon-color: button-color;
+            }
+            Text {
+                visible: root.kind != NavButtonKind.menu;
+                horizontal-alignment: center;
+                // need to use theme directly - doesn't work on device otherwise for some reason
+                font-size: Theme.headline.size;
+                height: root.height;
+                text: root.kind == NavButtonKind.close ? "×" : "‹";
+                color: button-color;
+                y: root.kind == NavButtonKind.back ? -6px : -3px; // tweaks
+            }
+        }
+    }
+
+
+    touch := TouchArea {
+        x: -root.width;
+        y: -root.width;
+        width: root.width * 4;
+        height: root.width * 4;
+        clicked => {
+            root.clicked(root.kind == NavButtonKind.menu 
+                         ? "menu" 
+                         : root.kind == NavButtonKind.close 
+                           ? "close" 
+                           : "back");
+        }
+    }
+}

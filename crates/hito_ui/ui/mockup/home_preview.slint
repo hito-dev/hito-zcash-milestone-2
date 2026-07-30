@@ -1,0 +1,7 @@
+import { AppState, MainWindow } from "main.slint";
+
+export component HomePreview inherits MainWindow {
+    init => {
+        AppState.set-homescreen();
+    }
+}

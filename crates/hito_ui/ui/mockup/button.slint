@@ -1,0 +1,116 @@
+import { Theme } from "theme.slint";
+
+import { NetworkState, ButtonState } from "model.slint";
+
+export component Button inherits Rectangle {
+    in property <string> text;  // expose it
+    in property <string> id;  // expose it
+    in property <bool> primary: false;
+    border-width: Theme.debug-border;
+    border-color: Theme.debug-color;
+
+    callback clicked(id: string);
+    //horizontal-stretch: 0;
+    //clip: false;
+    //horizontal-stretch: self.visible ? 1 : 0; // collapse when not visible
+
+    HorizontalLayout {
+        padding-top: touch.pressed ? 4px : 2px;
+        padding-left: touch.pressed ? 4px : 2px;
+        padding-bottom: !touch.pressed ? 4px : 2px;
+        padding-right: !touch.pressed ? 4px : 2px;
+        opacity: touch.pressed ? 0.9 : root.opacity;
+        alignment: center;
+        //background: rgba(Theme.primary-color, touch.pressed ? 0.1 : 0.05);
+        spacing: 5px;
+        Text { 
+            text: root.text == "" ? "" : "[";
+            color: Theme.primary-color;
+            font-size: Theme.button.size;
+            //font-weight: Theme.button.weight;
+        }
+        Text {
+            text: root.text;
+            //color: #355F94;
+            color: primary ? Theme.clickable-color : Theme.primary-color;
+            font-size: Theme.button.size;
+            //font-weight: Theme.button.weight;
+        }
+        Text { 
+            //text: "]";
+            text: root.text == "" ? "" : "]";
+            color: Theme.primary-color;
+            font-size: Theme.button.size;
+            //font-weight: Theme.button.weight;
+        }
+    }
+
+    touch := TouchArea {
+        clicked => {
+            //ButtonState.on-clicked(root.id);
+            root.clicked(root.id);
+            //if root.id == "bluetooth" {
+                //NetworkState.bluetooth-toggle();
+            //}
+            //if root.id == "close" {
+            //}
+        }
+    }
+}
+
+component AnimatedButton inherits Button {
+    in property <string> label: "";
+
+    private property <bool> shown: true;
+    private property <string> pending: "";
+
+    text: shown ? label : "";
+    opacity: 0;
+
+    t := Timer {
+        interval: 50ms;
+        running: false;
+        triggered => {
+            shown = true;
+            self.running = false;
+        }
+    }
+
+    changed label => {
+        shown = false;
+        t.running = true;
+    }
+
+    states [
+        visible when shown && label != "": {
+            opacity: 1;
+            in { animate opacity { duration: 300ms; easing: ease-in; } }
+            //out { animate opacity { duration: 150ms; easing: ease-out; } }
+        }
+    ]
+}
+
+
+export component Buttons inherits HorizontalLayout {
+
+    callback clicked(id: string);
+
+    //alignment: space-between;
+    padding: 7px;
+    if ButtonState.secondary-text != "" : AnimatedButton {
+        id: ButtonState.secondary-id;
+        label: ButtonState.secondary-text;
+        clicked(id) => {
+            root.clicked(id);
+        }
+    }
+    
+    if ButtonState.primary-text != "" : AnimatedButton {
+        primary: true;
+        id: ButtonState.primary-id;
+        label: ButtonState.primary-text;
+        clicked(id) => {
+            clicked(id);
+        }
+    }
+}

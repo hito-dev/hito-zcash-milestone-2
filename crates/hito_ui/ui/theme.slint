@@ -1,0 +1,48 @@
+export global Palette {
+    in-out property <brush> green: #E6FF83;
+    in-out property <brush> red: #ff0000;
+    in-out property <brush> grey: #F2F2F2;
+    in-out property <brush> black: #000000;
+    in-out property <brush> white: #FFFFFF;
+    in-out property <brush> blue: #4D96FF;
+}
+
+struct TextStyle {
+    size: length,
+    weight: int,
+}
+
+export global Theme {
+    // Debugging properties
+    out property <length> debug-border: 0px;        // set to 1px to enable
+    out property <color> debug-color: #ff0000;
+    out property <color> debug-color-green: #00ff00;
+    out property <color> debug-color-teal: #00ffff;
+
+    // Typography
+    out property <TextStyle> body: { size: 18px, weight: 400 };
+    out property <TextStyle> headline: { size: 28px, weight: 700 };
+    out property <TextStyle> title: { size: 18px, weight: 400 };
+    out property <TextStyle> label: { size: 12px, weight: 400 };
+    //out property <TextStyle> heading: { size: 28px, weight: 500 };
+    out property <color> clicked-color: #007bff;
+    out property <color> clickable-color: #355F94; 
+
+    out property <color> primary-color: #1c1f2a; // Pantone 532C
+    out property <color> inactive-color: #8e8e93; // iOS system gray
+
+    //out property <color> button-color: Theme.primary-color;
+    //out property <color> button-color: #355F94;
+    out property <color> button-color: Theme.primary-color;
+    out property <color> button-color-primary: #355F94; 
+    //out property <color> highlight-color: #007bff;
+    out property <color> highlight-color: Theme.primary-color;
+
+    out property <TextStyle> button: { size: 18px, weight: 400 };
+
+    out property <color> background-color: #ffffff;
+
+    out property <float> label-opacity: 0.6;
+
+
+}

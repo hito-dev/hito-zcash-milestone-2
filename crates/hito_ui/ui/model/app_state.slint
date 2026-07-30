@@ -1,0 +1,140 @@
+import { ContentState, ContentKind } from "content_state.slint";
+import { HeaderState } from "header_state.slint";
+import { ButtonState } from "button_state.slint";
+import { NetworkState } from "network_state.slint";
+import { Spec } from "spec.slint";
+
+export enum WindowKind {
+    normal,
+    lockscreen,
+    homescreen,
+    modal,
+}
+
+export global AppState {
+
+    in-out property <WindowKind> kind: WindowKind.homescreen;
+    in-out property <string> headline-text: "";
+    in-out property <bool> headline-visible: false;
+
+    public function set-homescreen() {
+        root.kind = WindowKind.homescreen;
+        root.headline-text = "Tap phone or\n use on computer";
+        root.headline-visible = true;
+
+        HeaderState.title-text   = "";
+        HeaderState.message-text = "";
+
+        NetworkState.initialize();
+
+        ButtonState.visible = true;
+        ButtonState.primary-text = NetworkState.button-text;
+        ButtonState.primary-id   = NetworkState.button-id;
+        ButtonState.secondary-text = "";
+        ButtonState.secondary-id = "";
+
+        ContentState.kind = ContentKind.network;
+    }
+
+    public function show-request-listview(
+        title: string, headline: string, placeholder: string, items: [string]) 
+    {
+        root.kind = WindowKind.modal;
+
+        set-header(title, headline);
+        set-buttons("Approve", "approve", "Cancel", "cancel");
+
+        ContentState.kind = ContentKind.listview;
+        ContentState.list-title = placeholder;
+        ContentState.list-items = items;
+        ContentState.list-selected = 0;
+    }
+
+    public function show-request-specs(
+        title: string, headline: string, summary: [Spec], details: [Spec]) 
+    {
+        root.kind = WindowKind.modal;
+
+        headline-text = headline;
+
+        set-buttons("Approve", "approve", "Cancel", "cancel");
+
+        ContentState.kind = ContentKind.specs;
+        ContentState.specs-title-summary = title;
+        ContentState.specs-summary = summary;
+        ContentState.specs-details = details;
+
+        show-specs-summary();
+    }
+
+    public function set-title(title: string) {
+        HeaderState.title-text = title;
+    }
+
+    public function set-header(title: string, headline: string) {
+        HeaderState.title-text = title;
+        HeaderState.message-text = "";
+        root.headline-text = headline;
+        AppState.headline-visible = headline != "";
+    }
+
+    public function set-buttons(primary-text: string, primary-id: string, 
+                                secondary-text: string, secondary-id: string) 
+    {
+        ButtonState.primary-text = primary-text;
+        ButtonState.primary-id   = primary-id;
+        ButtonState.secondary-text = secondary-text;
+        ButtonState.secondary-id   = secondary-id;
+        ButtonState.visible = true;
+    }
+
+    public function set-button-primary(text: string, id: string) {
+        ButtonState.primary-text = text;
+        ButtonState.primary-id   = id;
+    }
+    public function set-button-secondary(text: string, id: string) {
+        ButtonState.secondary-text = text;
+        ButtonState.secondary-id   = id;
+    }
+    public function set-buttons-visible() {
+        ButtonState.visible = true;
+    }
+
+    public function show-specs-details() {
+        root.kind = WindowKind.normal;
+        root.headline-visible = false;
+        ContentState.specs-details-visible = true;
+        ButtonState.visible = false;
+        HeaderState.title-text = ContentState.specs-title-details == "" 
+          ? "Details" : ContentState.specs-title-details;
+    }
+
+    public function show-specs-summary() {
+        root.kind = WindowKind.modal;
+        root.headline-visible = true;
+        ContentState.specs-details-visible = false;
+        ButtonState.visible = true;
+        HeaderState.title-text = ContentState.specs-title-summary;
+    }
+
+    // Button click handler - called by slint when any button is clicked, with the button id
+    // We need to keep it on root
+    public function button-clicked(id: string) {
+        if id == NetworkState.button-id {
+            NetworkState.bluetooth-toggle();
+            ButtonState.primary-text = NetworkState.button-text;
+            HeaderState.message-text = NetworkState.message-text;
+        }
+        if id == "close" || id == "cancel" || id == "home" {
+            set-homescreen();
+        }
+        if id == "details" {
+            show-specs-details();
+        }
+        if id == "back" {
+            show-specs-summary();
+        }
+    }
+
+}
+

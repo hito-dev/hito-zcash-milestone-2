@@ -1,0 +1,40 @@
+[package]
+name = "ui_spike"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["rlib", "staticlib"]
+path = "src/lib.rs"
+
+[[bin]]
+name = "ui_spike"
+required-features = ["simulator"]
+path = "src/main.rs"
+
+[dependencies]
+hito_core  = { workspace = true }
+hito_ui    = { workspace = true, features = ["log-debug"] }
+
+[features]
+default = [
+  "simulator", 
+  "log-trace", 
+]
+
+simulator = [
+  "hito_ui/simulator",
+  "hito_core/simulator",
+]
+zephyr = [
+  "hito_ui/zephyr",
+  "hito_core/zephyr",
+]
+
+# Pass through log levels to hito_core
+log-error = ["hito_core/log-error"]
+log-warn  = ["hito_core/log-warn"]
+log-info  = ["hito_core/log-info"]
+log-debug = ["hito_core/log-debug"]
+log-trace = ["hito_core/log-trace"]
+

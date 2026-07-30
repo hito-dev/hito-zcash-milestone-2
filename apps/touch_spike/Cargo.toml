@@ -1,0 +1,28 @@
+[package]
+name = "touch_spike"
+version = "0.0.0"
+edition = "2021"
+
+[lib]
+crate-type = ["rlib", "staticlib"]
+
+[[bin]]
+name = "touch_spike"
+required-features = ["simulator"]
+path = "src/main.rs"
+
+[dependencies]
+hito_core = { path = "../../crates/hito_core", default-features = false }
+
+[features]
+default = ["simulator", "log-trace"]
+simulator = ["hito_core/simulator"]
+zephyr = ["hito_core/zephyr"]
+
+# Pass through log levels to hito_core
+log-error = ["hito_core/log-error"]
+log-warn  = ["hito_core/log-warn"]
+log-info  = ["hito_core/log-info"]
+log-debug = ["hito_core/log-debug"]
+log-trace = ["hito_core/log-trace"]
+

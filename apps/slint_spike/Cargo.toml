@@ -1,0 +1,42 @@
+[package]
+name = "slint_spike"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["rlib", "staticlib"]
+
+[[bin]]
+name = "slint_spike"
+required-features = ["simulator"]
+path = "src/main.rs"
+
+[dependencies]
+hito_slint = { workspace = true }
+hito_core  = { workspace = true }
+slint      = { workspace = true } 
+
+[build-dependencies]
+hito_slint = { workspace = true, default-features = false, features = ["build"] }
+slint-build = { workspace = true }
+
+[features]
+default = ["simulator", "log-trace"]
+
+simulator = [
+    "hito_slint/simulator",
+    "hito_core/simulator",
+]
+ 
+zephyr = [
+    "hito_slint/zephyr",
+    "hito_core/zephyr",
+]
+
+# Pass through log levels to hito_core
+log-error = ["hito_slint/log-error"]
+log-warn  = ["hito_slint/log-warn"]
+log-info  = ["hito_slint/log-info"]
+log-debug = ["hito_slint/log-debug"]
+log-trace = ["hito_slint/log-trace"]
+

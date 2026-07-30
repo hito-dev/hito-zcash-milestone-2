@@ -1,0 +1,107 @@
+import { NavButton, NavButtonKind } from "nav-button.slint";
+import { BrightnessLogo, BrightnessBar, BrightnessController } from "Brightness.slint";
+import { BatteryLevel } from "Battery.slint";
+import { Theme } from "theme.slint";
+
+component Message inherits Text {
+    in property <string> message;
+    out property <bool> active: message != "" && shown;
+    
+    private property <bool> shown: true;
+
+    text: message;
+    opacity: 0;
+
+    Timer {
+        interval: 3s;
+        running: root.message != "";
+        triggered => {
+            root.shown = false;
+        }
+    }
+
+    changed message => {
+        shown = message != "";
+    }
+
+    states [
+        visible when shown && message != "": {
+            opacity: 1;
+            in { animate opacity { duration: 250ms; } }
+            out { animate opacity { duration: 600ms; } }
+        }
+    ]
+}
+
+export component Header inherits Rectangle {
+
+    in property <NavButtonKind> nav-kind: NavButtonKind.menu;
+    in property <string> title-text: "";
+    in property <string> message-text: "";
+
+    callback clicked(id: string);
+
+    border-width: Theme.debug-border;
+    border-color: Theme.debug-color;
+
+    height: self.preferred-height;
+
+    VerticalLayout {
+        padding-left: 9px;
+        padding-right: 9px;
+        header := HorizontalLayout {
+            spacing: 7px;
+            NavButton {
+                kind: nav-kind;
+                width: 28px;
+                height: 28px;
+                clicked(id) => root.clicked(id);
+            }
+            Rectangle { horizontal-stretch: 1; }
+            VerticalLayout {
+                alignment: center;
+                brightness-logo := BrightnessLogo {
+                  visible: !BrightnessController.scale-shown;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                  width: 20px;
+                  height: 20px;
+                  battery-indicator := BatteryLevel {}
+                }
+            }
+        }
+    }
+    Rectangle {
+        visible: !BrightnessController.scale-shown;
+        message := Message {
+            //message: root.message-text;
+            message: message-text;
+            font-size: Theme.button.size;
+            //font-weight: Theme.button.weight;
+            //opacity: 0.9;
+        }
+        title := Text {
+            //font-size: 16px;
+            font-size: Theme.button.size;
+            //font-weight: Theme.button.weight;
+            //text: "Bluetooth on";
+            //text: "Login request";
+            //text: "Ethereum transaction • testnet";
+            text: title-text;
+            //visible: !BrightnessController.scale-shown;
+            //visible: !status.active;
+            opacity: message.opacity > 0.0 ? 0.0 : 1.0;
+            //visible: false;
+            //opacity: 0.9;
+            color: Theme.primary-color;
+        }
+    }
+    brightness-bar := BrightnessBar {
+      x: parent.width / 2 - self.width / 2;
+      y: nav-kind == NavButtonKind.none ? 185px : parent.height / 2;
+      visible: BrightnessController.scale-shown;
+    }
+}

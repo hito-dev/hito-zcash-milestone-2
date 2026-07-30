@@ -1,0 +1,112 @@
+export global BrightnessController {
+    property <int> brightness: 50; // Brightness level from 1 to 100
+    property <duration> hide-timer-duration: 2000ms; // Duration before auto-hiding the scale
+    in-out property <bool> scale-shown: false;
+
+    callback brightness-changed(int);
+    callback scale-shown-changed();
+}
+
+export component BrightnessLogo {
+    in-out property <bool> pressed: false;
+    width: 20px;
+    height: 20px;
+
+    // Brightness icon button
+    Image {
+        source: @image-url("../../res/img/brightness.png");
+        width: parent.width;
+        height: parent.height;
+    }
+
+    // Main touch area for the brightness button
+    TouchArea {
+        width: parent.width + 20px; // Larger touch area
+        height: parent.height + 20px;
+        x: -10px;
+        y: -10px;
+
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                pressed = true;
+            } else if (event.kind == PointerEventKind.up) {
+                if (pressed) {
+                    pressed = false;
+                    BrightnessController.scale-shown = true;
+                }
+            }
+        }
+    }
+}
+
+export component BrightnessBar {
+    // Properties
+    property <int> brightness: 95;
+    property <bool> scale-pressed: false;
+    property <duration> hide-timer-duration: 2000ms;
+    
+    Rectangle {
+        width: 190px;
+        height: 20px;
+        background: white;
+        border-color: transparent;
+        border-width: 1px;
+
+        // Scale background track
+        Rectangle {
+            x: 0px;
+            y: parent.height / 2 - 2px;
+            width: parent.width;
+            height: 4px;
+            background: #4740403c;
+            border-radius: 2px;
+        }
+
+        // Scale filled portion
+        Rectangle {
+            x: 0px;
+            y: parent.height / 2 - 2px;
+            width: parent.width * brightness / 100;
+            height: 4px;
+            background: #474040eb;
+            border-radius: 2px;
+        }
+
+        // Scale handle (brightness icon)
+        Image {
+            source: @image-url("../../res/img/brightness.png");
+            x: parent.width * brightness / 100 - self.width / 2;
+            y: 0px;
+            width: 20px;
+            height: 20px;
+        }
+
+        // Touch area for the scale
+        scale-touch := TouchArea {
+            width: parent.width;
+            height: parent.height * 3; // Larger touch area
+
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down || event.kind == PointerEventKind.move) {
+                    if (scale-touch.pressed) {
+                      scale-pressed = true;
+                        // Update brightness based on touch position
+                        brightness = max(1, min(100, round(scale-touch.mouse-x * 100 / scale-touch.width)));
+                        BrightnessController.brightness-changed(brightness);
+                    }
+                } else if (event.kind == PointerEventKind.up) {
+                    scale-pressed = false;
+                }
+            }
+        }
+    }
+
+    // Auto-hide timer
+    hide-timer := Timer {
+        interval: hide-timer-duration;
+        running: BrightnessController.scale-shown && !scale-pressed;
+        triggered => {
+            BrightnessController.scale-shown = false;
+        }
+    }
+}

@@ -1,0 +1,7 @@
+[package]
+name = "c_test_wrapper"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+paste = "1"

@@ -1,0 +1,47 @@
+[package]
+name = "crypt0x-zcash"
+version = "0.1.0"
+edition = "2021"
+
+[dev-dependencies]
+pretty_assertions = "1.4"
+serde_json = { version = "1.0", default-features = false, features = ["alloc"] }
+
+[dependencies]
+serde = { version = "1.0", default-features = false, features = ["derive"] }
+postcard = { version = "1", default-features = false, features = ["alloc"] }
+serde_with = { version = "3", default-features = false, features = ["alloc", "macros"] }
+libcrypt0-sys = { workspace = true }
+subtle = { version = "2", default-features = false }
+ff = { version = "0.13", default-features = false }
+jubjub = { version = "0.10", default-features = false }
+pasta_curves = { version = "0.5.1", default-features = false, features = ["alloc"] }
+redjubjub = { version = "0.8.0", default-features = false }
+reddsa = { version = "0.5.1", default-features = false }
+hito_core  = { workspace = true }
+bech32 = { version = "0.11", default-features = false, features = ["alloc"] }
+sinsemilla = { git = "https://github.com/4acha4a/sinsemilla.git", branch = "main", default-features = false }
+zcash_address = { version = "0.11", default-features = false }
+zcash_protocol = { version = "0.8", default-features = false }
+zeroize = { version = "1.8", default-features = false }
+
+[lib]
+path = "lib.rs"
+
+[features]
+default = ["simulator", "log-trace"]
+simulator = [
+    "libcrypt0-sys/simulator", 
+    "hito_core/simulator"
+]
+zephyr    = [
+    "libcrypt0-sys/zephyr", 
+    "hito_core/zephyr"
+]
+c_test_verbose = ["libcrypt0-sys/c_test_verbose"]
+
+log-error = ["hito_core/log-error"]
+log-warn  = ["hito_core/log-warn"]
+log-info  = ["hito_core/log-info"]
+log-debug = ["hito_core/log-debug"]
+log-trace = ["hito_core/log-trace"]

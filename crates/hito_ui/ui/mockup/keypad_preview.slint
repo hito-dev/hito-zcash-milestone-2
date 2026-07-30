@@ -1,0 +1,310 @@
+import { AppState, WindowKind, MainWindow, ContentState, ContentKind } 
+  from "main.slint";
+import { Button } from "button.slint";
+import { ButtonState } from "model.slint";
+import { Theme } from "theme.slint";
+
+component PassCharButton inherits Rectangle {
+    in property <string> text;  // expose it
+    in property <string> id;  // expose it
+    in property <bool> primary: false;
+    width: 58px;
+    height: 63px;
+    border-width: Theme.debug-border;
+    //border-width: 1px;
+    border-color: Theme.debug-color;
+
+    callback clicked(id: string);
+    callback pressed(id: string);
+    callback released(id: string);
+    //horizontal-stretch: 0;
+    //clip: false;
+    //horizontal-stretch: self.visible ? 1 : 0; // collapse when not visible
+    Text {
+        y: tx.y - self.font-size;
+        text: root.text;
+        color: Theme.clicked-color;
+        font-size: Theme.headline.size;
+        vertical-alignment: center;
+        visible: touch.pressed;
+    }
+    HorizontalLayout {
+        padding-top: touch.pressed ? 4px : 2px;
+        padding-left: touch.pressed ? 4px : 2px;
+        padding-bottom: !touch.pressed ? 4px : 2px;
+        padding-right: !touch.pressed ? 4px : 2px;
+        opacity: touch.pressed ? 0.9 : root.opacity;
+        alignment: center;
+        tx:=Text {
+            text: root.text;
+            color: touch.pressed ? Theme.clicked-color : Theme.primary-color;
+            font-size: Theme.headline.size;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        clicked => {
+            root.clicked(root.id);
+        }
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down {
+                root.pressed(root.id);
+            }
+            else if event.kind == PointerEventKind.up {
+                root.released(root.id);
+            }
+        }
+    }
+}
+component KeypadRegularButton inherits Rectangle {
+    in property <string> text;  // expose it
+    in property <string> id;  // expose it
+    in property <bool> primary: false;
+    border-width: Theme.debug-border;
+    border-color: Theme.debug-color;
+
+    callback clicked(id: string);
+    //horizontal-stretch: 0;
+    //clip: false;
+    //horizontal-stretch: self.visible ? 1 : 0; // collapse when not visible
+
+    HorizontalLayout {
+        padding-top: touch.pressed ? 4px : 2px;
+        padding-left: touch.pressed ? 4px : 2px;
+        padding-bottom: !touch.pressed ? 4px : 2px;
+        padding-right: !touch.pressed ? 4px : 2px;
+        opacity: touch.pressed ? 0.9 : root.opacity;
+        alignment: center;
+        //background: rgba(Theme.primary-color, touch.pressed ? 0.1 : 0.05);
+        spacing: 5px;
+        Text {
+            text: root.text;
+            //color: #355F94;
+            color: primary ? Theme.clickable-color : Theme.primary-color;
+            font-size: Theme.headline.size;
+            //font-weight: Theme.button.weight;
+        }
+    }
+
+    touch := TouchArea {
+        clicked => {
+            //ButtonState.on-clicked(root.id);
+            root.clicked(root.id);
+            //if root.id == "bluetooth" {
+                //NetworkState.bluetooth-toggle();
+            //}
+            //if root.id == "close" {
+            //}
+        }
+    }
+}
+
+
+enum KeypadMode {
+    Alpha,
+    Numeric,
+    Letter,
+}
+
+enum InputMode {
+    Passcode,
+    Regular,
+}
+
+export global KeypadState {
+    in-out property <KeypadMode> mode: KeypadState.alpha-only ? KeypadMode.Alpha : KeypadMode.Numeric;
+    in-out property <InputMode> input-mode: InputMode.Regular;
+    in-out property <string> passcode-displayed: "";
+    in-out property <string> input-entered: "";
+    in-out property <int> symbols-entered: 0;
+    in-out property <int> passcode-max-len: 6;
+    in-out property <[string]> character-sequence: ["", "", "", ""];
+    in-out property <bool> hide-input: input-mode == InputMode.Passcode;
+    in-out property <bool> alpha-only: input-mode == InputMode.Regular;
+}
+
+component Keypad {
+    in-out property <length> spacing-x: KeypadState.mode == KeypadMode.Numeric ? 5px : 4px;
+    property <length> keypad-button-width: KeypadState.mode == KeypadMode.Numeric ? 56px : 75px;
+    in-out property <length> spacing-y;
+    callback clicked(id: string);
+    callback pressed(id: string);
+    callback released(id: string);
+    property <bool> is-any-button-pressed: false;
+    VerticalLayout {
+        spacing: spacing-y;
+        if KeypadState.mode == KeypadMode.Letter: HorizontalLayout {
+            padding: spacing-y * 3;
+            PassCharButton { text: KeypadState.character-sequence[0]; id: self.text; width: keypad-button-width; height: 63px; clicked(id) => { root.clicked(id); } pressed(id) => { root.pressed(id); } released(id) => { root.released(id); } }
+            PassCharButton { text: KeypadState.character-sequence[1]; id: self.text; width: keypad-button-width; height: 63px; clicked(id) => { root.clicked(id); } pressed(id) => { root.pressed(id); } released(id) => { root.released(id); } }
+            PassCharButton { text: KeypadState.character-sequence[2]; id: self.text; width: keypad-button-width; height: 63px; clicked(id) => { root.clicked(id); } pressed(id) => { root.pressed(id); } released(id) => { root.released(id); } }
+            if KeypadState.character-sequence[3] != "": PassCharButton { text: KeypadState.character-sequence[3]; id: self.text; width: keypad-button-width; height: 63px; clicked(id) => { root.clicked(id); } pressed(id) => { root.pressed(id); } released(id) => { root.released(id); } }
+        }
+        if KeypadState.mode != KeypadMode.Letter: HorizontalLayout {
+            spacing: spacing-x;
+            PassCharButton { text: KeypadState.mode == KeypadMode.Numeric ? "0" : "abc"; id: self.text; width: keypad-button-width; height: 63px; clicked(id) => { root.clicked(id); } pressed(id) => { root.pressed(id); } released(id) => { root.released(id); } }
+            PassCharButton { text: KeypadState.mode == KeypadMode.Numeric ? "1" : "def"; id: self.text; width: keypad-button-width; height: 63px; clicked(id) => { root.clicked(id); } pressed(id) => { root.pressed(id); } released(id) => { root.released(id); } }
+            PassCharButton { text: KeypadState.mode == KeypadMode.Numeric ? "2" : "ghi"; id: self.text; width: keypad-button-width; height: 63px; clicked(id) => { root.clicked(id); } pressed(id) => { root.pressed(id); } released(id) => { root.released(id); } }
+            PassCharButton { text: KeypadState.mode == KeypadMode.Numeric ? "3" : "jkl"; id: self.text; width: keypad-button-width; height: 63px; clicked(id) => { root.clicked(id); } pressed(id) => { root.pressed(id); } released(id) => { root.released(id); } }
+            if KeypadState.mode == KeypadMode.Numeric : PassCharButton { text: "4"; id: self.text; width: keypad-button-width; height: 63px; clicked(id) => { root.clicked(id); } pressed(id) => { root.pressed(id); } released(id) => { root.released(id); } }
+        }
+        if KeypadState.mode != KeypadMode.Letter: HorizontalLayout {
+            spacing: spacing-x;
+            PassCharButton { text: KeypadState.mode == KeypadMode.Numeric ? "5" : "mno"; id: self.text; width: keypad-button-width; height: 63px; clicked(id) => { root.clicked(id); } pressed(id) => { root.pressed(id); } released(id) => { root.released(id); } }
+            PassCharButton { text: KeypadState.mode == KeypadMode.Numeric ? "6" : "pqrs"; id: self.text; width: keypad-button-width; height: 63px; clicked(id) => { root.clicked(id); } pressed(id) => { root.pressed(id); } released(id) => { root.released(id); } }
+            PassCharButton { text: KeypadState.mode == KeypadMode.Numeric ? "7" : "tuv"; id: self.text; width: keypad-button-width; height: 63px; clicked(id) => { root.clicked(id); } pressed(id) => { root.pressed(id); } released(id) => { root.released(id); } }
+            PassCharButton { text: KeypadState.mode == KeypadMode.Numeric ? "8" : "wxyz"; id: self.text; width: keypad-button-width; height: 63px; clicked(id) => { root.clicked(id); } pressed(id) => { root.pressed(id); } released(id) => { root.released(id); } }
+            if KeypadState.mode == KeypadMode.Numeric : PassCharButton { text: KeypadState.mode == KeypadMode.Numeric ? "9" : "9"; id: self.text; width: keypad-button-width; height: 63px; clicked(id) => { root.clicked(id); } pressed(id) => { root.pressed(id); } released(id) => { root.released(id); } }
+        }
+        Timer {
+            running: KeypadState.mode == KeypadMode.Letter && !is-any-button-pressed;
+            interval: 1250ms;
+            triggered() => {
+                KeypadState.mode = KeypadMode.Alpha;
+            }
+        }
+    }
+    // We need this to handle the case when user presses a letter button, 
+    // then changes their mind and doesn't release it.
+    // In this case the mode is not switched automatically from Letter to Alpha
+    pressed => {
+        root.is-any-button-pressed = true;
+    }
+    released => {
+        root.is-any-button-pressed = false;
+    }
+    clicked(id) => {
+        // Check if it's a letter button with multiple characters
+        if !id.is-float() && id.character-count != 1 {
+            if id == "abc" {
+                KeypadState.character-sequence = ["a", "b", "c", ""];
+            } else if id == "def" {
+                KeypadState.character-sequence = ["d", "e", "f", ""];
+            } else if id == "ghi" {
+                KeypadState.character-sequence = ["g", "h", "i", ""];
+            } else if id == "jkl" {
+                KeypadState.character-sequence = ["j", "k", "l", ""];
+            } else if id == "mno" {
+                KeypadState.character-sequence = ["m", "n", "o", ""];
+            } else if id == "pqrs" {
+                KeypadState.character-sequence = ["p", "q", "r", "s"];
+            } else if id == "tuv" {
+                KeypadState.character-sequence = ["t", "u", "v", ""];
+            } else if id == "wxyz" {
+                KeypadState.character-sequence = ["w", "x", "y", "z"];
+            }
+            KeypadState.mode = KeypadMode.Letter;
+        }
+        // If it's a letter button with a single character or a numeric button, enter it directly
+        else if !id.is-float() {
+            KeypadState.mode = KeypadState.alpha-only ? KeypadMode.Alpha : KeypadMode.Numeric;
+        }
+        // If it's a numeric button enter it directly
+        if KeypadState.symbols-entered < KeypadState.passcode-max-len && id.character-count == 1 {
+            KeypadState.passcode-displayed += "* ";
+            KeypadState.input-entered += id;
+            KeypadState.symbols-entered += 1;
+        }
+    }
+}
+
+component EnteredPassword {
+    in-out property <length> y-line;
+    Rectangle {
+        y: y-line + 18px;
+        width: 118px;
+        height: 2px;
+        background: Theme.primary-color;
+        opacity: 0.7;
+        visible: KeypadState.passcode-displayed == "";
+    }
+    passcode:=Text {
+        height: 50px;
+        y: KeypadState.hide-input ? y-line - 2px : y-line - 5px;
+        text: KeypadState.hide-input ? KeypadState.passcode-displayed : KeypadState.input-entered; // to keep the height of the Text element consistent
+        font-size: Theme.headline.size;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        visible: KeypadState.passcode-displayed != "";
+    } 
+    if KeypadState.input-mode == InputMode.Passcode: TouchArea {
+        x: passcode.x;
+        y: passcode.y;
+        width: passcode.width;
+        height: passcode.height;
+        clicked => {
+            // Simulate pressing the passcode field to show the entered characters
+            KeypadState.hide-input = !KeypadState.hide-input;
+        }
+    }
+}
+
+export component KeypadPreview inherits MainWindow {
+    property <string> passcode-entered: "";
+    init => {
+        AppState.kind = WindowKind.lockscreen;
+
+        AppState.set-header("Enter Passcode", "");
+        //AppState.set-buttons("OK", "ok", "Cancel", "cancel");
+
+        // ContentState.kind = ContentKind.specs;
+        //ContentState.specs = [
+            //{ name: "From", value: "0x1b6 .. 4373f .. bf78a .. FeeD0" },
+            //{ name: "To", value: "0x1b6 .. 4373f .. bf78a .. FeeD0" },
+            //{ name: "Amount", value: "0.5 ETH" },
+            //{ name: "Network fee", value: "0.01 ETH" },
+        //];
+        //ContentState.form-fields = [ "0x1b6 .. 4373f .. bf78a .. FeeD0" ];
+
+    }
+    property <length> y-line: 50px;
+    property <length> padding-x: 30px;
+    HorizontalLayout {
+        padding-left: padding-x;
+        padding-right: padding-x;
+        KeypadRegularButton {
+            id: "change-mode";
+            visible: !(KeypadState.alpha-only && KeypadState.mode != KeypadMode.Numeric);
+            width: 58px;
+            height: 58px;
+            //x: 30px;
+            y: y-line;
+            text: KeypadState.mode == KeypadMode.Numeric ? "abc" : "123";
+            clicked(id) => {
+                if KeypadState.mode == KeypadMode.Numeric {
+                    KeypadState.mode = KeypadMode.Alpha;
+                } else {
+                    KeypadState.mode = KeypadMode.Numeric;
+                }
+            }
+        }
+        Rectangle {
+            width: 7px;
+            height: 1px;
+        }
+        EnteredPassword {
+            y-line: y-line;
+        }
+        KeypadRegularButton {
+            id: "backspace";
+            width: 58px;
+            height: 58px;
+            //x: 320px - 85px;
+            y: y-line;
+            text: "<";
+            clicked(id) => {
+                if KeypadState.symbols-entered > 0 {
+                    KeypadState.passcode-displayed = "";
+                    KeypadState.input-entered = "";
+                    KeypadState.symbols-entered = 0;
+                }
+            }
+        }
+    }
+    Keypad {
+        y: 100px;
+        spacing-x: 2px;
+        spacing-y: 5px;
+    }
+}

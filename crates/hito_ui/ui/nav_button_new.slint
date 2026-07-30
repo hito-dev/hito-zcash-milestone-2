@@ -1,0 +1,67 @@
+import { Theme } from "theme.slint";
+import { AppState, WindowKind } from "app_state_new.slint";
+import { Layout } from "layout.slint";
+
+export component HamburgerIcon inherits Rectangle {
+
+    in property <color> icon-color: Theme.primary-color;
+    Rectangle { 
+        y: parent.height * 0.20; width: parent.width;
+        background: icon-color; border-radius: 1px; height: 2px; 
+    }
+    Rectangle { 
+        y: parent.height / 2; width: parent.width;
+        background: icon-color; border-radius: 1px; height: 2px; 
+    }
+    Rectangle { 
+        y: parent.height * 0.8; width: parent.width;
+        background: icon-color; border-radius: 1px; height: 2px; 
+    }
+}
+
+export component NavButton {
+    in property <WindowKind> kind: WindowKind.homescreen;
+    callback clicked(id: string);
+    if kind == WindowKind.homescreen : HamburgerIcon {
+        x: touch.pressed 
+            ? Layout.nav-button-x + Layout.pressed-padding 
+            : Layout.nav-button-x;
+        y: touch.pressed 
+            ? Layout.nav-button-y + Layout.pressed-padding 
+            : Layout.nav-button-y;
+        width: 28px;
+        height: 28px;
+    }
+    if kind == WindowKind.modal || kind == WindowKind.normal : Text {
+        x: touch.pressed ? Layout.nav-text-x + Layout.pressed-padding : Layout.nav-text-x;
+        y: (root.kind == WindowKind.modal ? 2px : 0px) + 
+           (touch.pressed ? Layout.nav-text-y + Layout.pressed-padding : Layout.nav-text-y);
+        font-size: Theme.headline.size;
+        text: root.kind == WindowKind.modal ? "×" : "‹";
+    }
+    touch := TouchArea {
+        x: 0px;
+        y: 0px;
+        width: 42px;
+        height: 42px;
+        clicked => {
+            root.clicked(kind == WindowKind.homescreen
+                         ? "menu" 
+                         : root.kind == WindowKind.modal ? "close" : "back");
+        }
+    }
+
+   // touch := TouchArea {
+    //    x: -root.width;
+       // y: -root.width;
+     //   width: root.width * 4;
+      //  height: root.width * 4;
+        //clicked => {
+        //    root.clicked(root.kind == NavButtonKind.menu 
+        //                 ? "menu" 
+        //                 : root.kind == NavButtonKind.close 
+        //                   ? "close" 
+        //                   : "back");
+        //}
+    //}
+}

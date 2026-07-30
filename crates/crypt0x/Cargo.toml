@@ -1,0 +1,31 @@
+[package]
+name = "crypt0x"
+version = "0.1.0"
+edition = "2021"
+
+[dev-dependencies]
+pretty_assertions = "1.4"
+c_test_wrapper = { workspace = true }
+# proptest = "1"
+
+[dependencies]
+base64ct = {version = "1.8.0", default-features = false }
+serde_json = { version = "1.0", default-features = false, features = ["alloc"]}
+ciborium = { version = "0.2", default-features = false }
+p256 = { version = "0.13", default-features = false, features = ["ecdsa", "pkcs8", "pem"] }
+signature = { version = "2", default-features = false, features = ["alloc"] }
+libcrypt0-sys = { workspace = true }
+crypt0x-zcash = { workspace = true }
+hito_core = { workspace = true }
+
+[features]
+default = ["simulator", "log-trace"]
+simulator = ["libcrypt0-sys/simulator", "crypt0x-zcash/simulator"]
+zephyr    = ["libcrypt0-sys/zephyr", "crypt0x-zcash/zephyr"]
+c_test_verbose = ["libcrypt0-sys/c_test_verbose", "crypt0x-zcash/c_test_verbose"]
+
+log-error = ["hito_core/log-error", "crypt0x-zcash/log-error"]
+log-warn  = ["hito_core/log-warn", "crypt0x-zcash/log-warn"]
+log-info  = ["hito_core/log-info", "crypt0x-zcash/log-info"]
+log-debug = ["hito_core/log-debug", "crypt0x-zcash/log-debug"]
+log-trace = ["hito_core/log-trace", "crypt0x-zcash/log-trace"]

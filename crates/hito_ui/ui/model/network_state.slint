@@ -1,0 +1,34 @@
+import { HeaderState } from "header_state.slint";
+
+export global NetworkState {
+
+    in-out property <bool> visible: false;
+    in-out property <bool> nfc_visible: false;
+    in-out property <bool> ble_visible: false;
+    in-out property <bool> bluetooth-active: false;
+
+    in-out property <string> button-text: 
+      bluetooth-active ? "Disable Bluetooth" : "Enable Bluetooth";
+
+    out property <string> button-id: "bluetooth";
+
+    in-out property <string> message-text: 
+      bluetooth-active ? "Bluetooth enabled" : "Bluetooth disabled";
+
+    public function bluetooth-toggle() {
+        if root.bluetooth-active {
+            root.bluetooth-active = false;
+        } else {
+            root.bluetooth-active = true;
+        }
+    }
+
+    public function initialize() {
+        root.visible = true;
+        root.bluetooth-active = false;
+        root.nfc_visible = true;
+        root.ble_visible = true;
+
+        //bluetooth-toggle();
+    }
+}

@@ -1,0 +1,37 @@
+import { Theme } from "theme.slint";
+import { NetworkState } from "model.slint";
+
+export component Network inherits HorizontalLayout {
+    //opacity: 0;
+    in-out property <bool> bluetooth-active: false;
+
+    padding: 6px;
+    alignment: center;
+        Image {
+          source: @image-url("../../res/img/nfc.svg");
+          //height: 36px;
+          width: 44px;
+          //colorize: Theme.primary-color;
+          //colorize: Theme.clickable-color;
+          //transform-rotation: 45deg; 
+          //opacity: 0.6;
+          opacity: !NetworkState.bluetooth-active 
+            ? (sin(animation-tick() / 3s * 360deg) + 1) / 5 + 0.5
+            : 0.7;
+        }
+    Rectangle {
+        width: 55px;
+        Image {
+          source: @image-url("../../res/img/ble.svg");
+          //height: 36px;
+          width: 50px;
+          colorize: Theme.primary-color;
+          //colorize: Theme.inactive-color;
+          opacity: NetworkState.bluetooth-active 
+            ? (sin(animation-tick() / 1.5s * 360deg) + 1) / 5 + 0.5
+            : 0.2;
+          //opacity: (sin(animation-tick() / 1s * 360deg) + 1) / 2;
+        }
+    }
+}
+

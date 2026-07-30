@@ -1,0 +1,43 @@
+import { AppState, WindowKind, MainWindow, ContentState, ContentKind } 
+  from "../main.slint";
+import { Button } from "../button.slint";
+import { ButtonState } from "../model.slint";
+import { Theme } from "../theme.slint";
+
+export component SeedSetPreview inherits MainWindow {
+    init => {
+        AppState.kind = WindowKind.lockscreen;
+
+        AppState.set-header("Seed", "");
+        //AppState.set-buttons("OK", "ok", "Cancel", "cancel");
+
+        // ContentState.kind = ContentKind.specs;
+        //ContentState.specs = [
+            //{ name: "From", value: "0x1b6 .. 4373f .. bf78a .. FeeD0" },
+            //{ name: "To", value: "0x1b6 .. 4373f .. bf78a .. FeeD0" },
+            //{ name: "Amount", value: "0.5 ETH" },
+            //{ name: "Network fee", value: "0.01 ETH" },
+        //];
+        //ContentState.form-fields = [ "0x1b6 .. 4373f .. bf78a .. FeeD0" ];
+
+    }
+    property <length> y-start: 50px;
+    property <length> x-start: 20px;
+    property <length> small-font-size: 14px;
+    property <length> big-font-size: 20px;
+    Text {
+        //horizontal-alignment: center;
+        text: "Succesfully";
+        y: y-start;
+        horizontal-alignment: center;
+        font-size: big-font-size;
+    }
+    top_end:=Text {
+        //horizontal-alignment: center;
+        text: "set seed:";
+        y: y-start + big-font-size * 1.1;
+        horizontal-alignment: center;
+        font-size: big-font-size;
+    }
+
+}

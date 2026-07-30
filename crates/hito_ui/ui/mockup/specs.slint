@@ -1,0 +1,355 @@
+import { Theme } from "theme.slint";
+//import { AppState, WindowKind } from "main.slint";
+
+import { ContentState, Spec } from "model.slint";
+
+//export struct Spec {
+    //name: string,
+    //value: string,
+//}
+
+
+// SpecOverview and SpecDetails
+
+/*
+component SpecRow {
+    in property <string> label: "";
+    in property <string> value: "";
+
+    padding-bottom: 10px;
+    //padding: 7px;
+
+    //HorizontalLayout {
+        //padding-left: 10px;
+        //padding-right: 10px;
+        //padding-bottom: 3px;
+        //vertical-stretch: 0;
+        Text {
+            opacity: 0.8;
+            text: label;
+            font-size: Theme.label.size;
+            color: Theme.primary-color;
+            vertical-alignment: center;
+            //horizontal-alignment: center;
+            //height: self.preferred-height * 1.2;
+            //TouchArea { pointer-event(event) => { root.show-arrows(); } }
+        }
+        //Rectangle { horizontal-stretch: 1; }
+        //Text {
+        //    visible: page_count > 1;
+        //    font-size: Theme.label.size;
+        //    text: (page + 1) + "/" + page_count;
+        //    //TouchArea { pointer-event(event) => { root.show-arrows(); } }
+        //}
+    Text {
+        //width: parent.width;
+        horizontal-alignment: left;
+        text: value + "     ›"; 
+        font-size: Theme.body.size;
+        color: Theme.primary-color;
+    //}
+    }
+
+}
+*/
+
+export component SpecsSummary inherits VerticalLayout { 
+    //in property <string>      title: "";
+    in property <[Spec]>      items: [];
+    in property <string>      badge: "";
+
+    //Rectangle {
+        //border-width: Theme.debug-border;
+        //border-color: Theme.debug-color-green;
+        //Text {
+            //text: "Specs Summary"; 
+            //vertical-alignment: top;
+            //font-size: 26px;
+        //}
+            //height: 25px;
+    //}
+    callback clicked(id: string);
+
+    //Rectangle { vertical-stretch: 1; }
+
+    //horizontal-stretch: 1;
+    //vertical-stretch: 1;
+    in property <bool> has-details: false;
+
+    Rectangle {
+        //horizontal-stretch: 1;
+    if true : HorizontalLayout { 
+        if badge != "" : Rectangle {
+            background: #2B2F36;
+            border-radius: 2px;
+            border-width: 4px;
+            //border-color: #3A3F46;
+            width: self.preferred-width + 12px;
+            height: self.preferred-height + 4px;
+            Text {
+                color: white;
+                text: ContentState.specs-badge-summary;
+                font-size: Theme.label.size;
+            }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        if has-details : Rectangle {
+            width: self.preferred-width + (touch.pressed ? 0px : 4px);
+            //height: self.preferred-height + (touch.pressed ? 0px : 4px);
+            height: self.preferred-height + 4px;
+            Text {
+                //opacity: details.length > 0 ? 0.9 : 0.0;
+                text: "Details ›";
+                vertical-alignment: bottom;
+                horizontal-alignment: center;
+                font-size: Theme.label.size;
+                height: self.preferred-height + (touch.pressed ? 4px : 0px);
+            }
+        }
+        if badge == "" : Rectangle { horizontal-stretch: 1; }
+    }
+    touch := TouchArea {
+        clicked => {
+            if has-details {
+                root.clicked("details");
+            }
+        }
+    }
+    }
+
+    //Text {
+    //    text: "Specs"; 
+    //    vertical-alignment: bottom;
+    //    font-size: 26px;
+    //    //height: 25px;
+    //}
+    //}
+    spacing: 5px;
+
+    for item[i] in items : VerticalLayout {
+    //horizontal-stretch: 1;
+    //vertical-stretch: 1;
+    //padding-left: 25px;
+    //padding-right: 25px;
+    //padding-bottom: 10px;
+    padding-left: 5px;
+    padding-right: 5px;
+       //spacing: 10px;
+        Text {
+        //visible: i >= page * page_size && i < (page + 1) * page_size;
+            opacity: 0.6;
+            text: item.name;
+            font-size: Theme.label.size;
+            color: Theme.primary-color;
+            //vertical-alignment: top;
+            //horizontal-alignment: center;
+            //height: self.preferred-height * 1.2;
+            //TouchArea { pointer-event(event) => { root.show-arrows(); } }
+        }
+        //Rectangle { horizontal-stretch: 1; }
+        //Text {
+        //    visible: page_count > 1;
+        //    font-size: Theme.label.size;
+        //    text: (page + 1) + "/" + page_count;
+        //    //TouchArea { pointer-event(event) => { root.show-arrows(); } }
+        //}
+    Text {
+        //visible: i >= page * page_size && i < (page + 1) * page_size;
+        //width: parent.width;
+        //horizontal-alignment: left;
+        text: item.value; 
+        font-size: Theme.body.size;
+        color: Theme.primary-color;
+            wrap: word-wrap;
+        font-family: item.monospace ? "HitoMono Medium" : "";
+            //vertical-alignment: bottom;
+    //}
+        //SpecRow {
+        //label: item.name;
+        //value: item.value;
+        //}
+        //height: self.visible ? self.preferred-height : 0;
+    }
+    //Text {
+    //    //visible: i >= page * page_size && i < (page + 1) * page_size;
+    //    text: " › "; 
+    //    vertical-alignment: bottom;
+    //    font-size: 26px;
+    //    height: 25px;
+    //}
+    //Rectangle { vertical-stretch: 1; }
+    }
+    Rectangle { vertical-stretch: 1; }
+}
+
+export component SpecsDetails inherits Rectangle {
+
+        border-width: 0px;
+        border-color: Theme.debug-color-green;
+        width: 320px;
+        //height: self.preferred-height;
+        //height: 165px;
+        clip: true;
+    
+    in property <string>      title: "";
+    in property <[Spec]>      items: [];
+
+    in-out property <int> page: 0;
+    in property <int> page_size: 5;
+
+    scroll := Flickable {
+
+        flicked => {
+            ContentState.specs-details-scroll-y = scroll.viewport-y;
+            //root.show-arrows();
+        }
+
+    y: 0px;
+    width: 320px;
+    viewport-y: ContentState.specs-details-scroll-y;
+    //height: 200px;
+    viewport-height: inner.preferred-height;
+
+    //inner := GridLayout {
+    inner := VerticalLayout {
+        padding-bottom: 25px;
+    private property <bool> arrows-visible: true;
+
+    padding-left: 17px;
+    padding-right: 17px;
+
+    spacing: 6px;
+
+    timer := Timer {
+        interval: 3s;
+        running: true;
+        triggered => {
+            //arrows-visible = false;
+            self.running = false;
+        }
+    }
+
+    property <int> page_count: 
+        (items.length + page_size - 1) / page_size;
+
+    //horizontal-stretch: 1;
+    //function show-arrows() {
+     //   arrows-visible = true;
+      //  timer.running = false;
+       // timer.running = true;  // restart timer
+    //}
+    //for item[i] in items : Row {
+    for item[i] in items : VerticalLayout {
+        //visible: i >= page * page_size && i < (page + 1) * page_size;
+        Rectangle {
+            Text {
+                width: 100%;
+                opacity: 0.7;
+                text: item.name;
+                font-size: Theme.label.size;
+                color: Theme.primary-color;
+                vertical-alignment: top;
+                horizontal-alignment: left;
+            }
+        }
+        Rectangle { Text {
+                width: 100%;
+            //visible: i >= page * page_size && i < (page + 1) * page_size;
+            //width: parent.width;
+            horizontal-alignment: left;
+            text: item.value; 
+            //font-size: Theme.label.size;
+            font-size: 18px;
+            //overflow: elide;
+            wrap: word-wrap;
+            color: Theme.primary-color;
+                vertical-alignment: top;
+                //font-family: "Roboto Mono";
+                font-family: item.monospace ? "HitoMono Medium" : "";
+                //font-family: "HitoMono";
+        } }
+        //Rectangle {
+        //    Text {
+        //        width: 100%;
+        //        //visible: i >= page * page_size && i < (page + 1) * page_size;
+        //        text: " › "; 
+        //        vertical-alignment: bottom;
+        //        font-size: Theme.label.size;
+        //        //height: 25px;
+        //    }
+        //}
+    }
+   
+    //Rectangle { vertical-stretch: 1; }
+    //Rectangle { vertical-stretch: 1; }
+}
+} // flickable
+
+    if scroll.viewport-y != 0: Rectangle {
+        //border-width: 1px;
+        //border-color: Theme.debug-color-teal;
+            y: 0px;
+            height: 25px;
+            //background: Theme.primary-color;
+            //opacity: 0.2;
+            background: @linear-gradient(180deg, #ffffffff, #ffffff00);
+    }
+    if scroll.viewport-y != 0: Rectangle {
+            y: 0px;
+            height: 1px;
+            background: Theme.primary-color;
+            opacity: 0.2;
+    }
+
+        Rectangle {
+            y: parent.height - self.height;
+            //height: 32px;
+            height: 25px;
+            width: parent.width;
+            background: @linear-gradient(180deg, #00000000, white);
+        }
+
+}
+
+export component Specs inherits VerticalLayout { 
+
+
+    callback clicked(id: string);
+    
+    //alignment: center;
+    //padding-left: 20px;
+    //padding-right: 20px;
+    //horizontal-stretch: 1;
+    //horizontal-alignment: center;
+    //vertical-stretch: 1;
+    //in property <string>      title: "";
+    in property <[Spec]>      summary: [];
+    in property <[Spec]>      details: [];
+
+    in-out property <bool> details-visible: ContentState.specs-details-visible;
+
+    //for item in items : SpecRow {
+        //label: item.name;
+        //value: item.value;
+        //Text {
+        //    text: "Specs"; 
+        //    vertical-alignment: bottom;
+        //    font-size: 26px;
+        //    height: 25px;
+        //}
+    //}
+    padding-top: 5px;
+    HorizontalLayout {
+        alignment: center;
+        if !details-visible : SpecsSummary {
+            has-details: details.length > 0;
+            items: root.summary;
+            clicked(id) => root.clicked(id);
+            badge: ContentState.specs-badge-summary;
+        }
+        if details-visible : SpecsDetails {
+            items: root.details;
+        }
+    }
+}
+
