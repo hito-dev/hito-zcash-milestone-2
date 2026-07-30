@@ -7,7 +7,6 @@ members = [
     "crates/hito_slint",
     "crates/libcrypt0-sys",
     "crates/hito_ui",
-    "apps/passkeys_spike",
     "apps/ui_spike",
     "apps/touch_spike",
     "apps/slint_spike",
